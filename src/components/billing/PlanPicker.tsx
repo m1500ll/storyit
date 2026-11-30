@@ -5,6 +5,7 @@ import { billingService, PAYMENTS_PAUSED } from '@/services/billing';
 import { PaymentsPausedBanner } from './PaymentsPaused';
 import { CREDIT_PACKS, PLANS, TRIAL, TRIAL_ENABLED, YEARLY_DISCOUNT, projectsFor, type ProductKey, formatCredits } from '@/services/credits';
 import { store } from '@/services/store';
+import { useProfile } from '@/hooks/useStore';
 import { Button, useToast } from '../ui';
 
 const RANKS: Record<string, number> = { free: 0, starter: 1, creator: 2, pro: 3, studio: 4 };
@@ -17,6 +18,9 @@ export function PlanPicker({ currentPlan, compact, trialUsed, initialInterval = 
   const [interval, setInterval] = useState<'year' | 'month'>(trialOpen ? 'month' : initialInterval);
   const [pending, setPending] = useState<string | null>(null);
   const currentPrice = PLANS.find((p) => p.id === currentPlan)?.price ?? 0;
+  // a plan offered by hand (billing_provider manual) was not paid: moving to a paid plan costs its full price, not the difference
+  const { data: me } = useProfile();
+  const gifted = (me as { billing_provider?: string | null } | null)?.billing_provider === 'manual';
   const canTrial = trialOpen;
   // the $1 trial is for the monthly plans only (a trial that turned into a yearly charge would surprise the customer)
   const trialHere = canTrial && interval === 'month';
@@ -129,7 +133,7 @@ export function PlanPicker({ currentPlan, compact, trialUsed, initialInterval = 
                 ) : (
                 <Button size="sm" className="mt-4 h-auto min-h-9 w-full py-2 leading-tight" variant={featured && !included ? 'primary' : 'secondary'} disabled={current || included}
                   loading={pending === p.id} onClick={() => buy(p.id as ProductKey)}>
-                  {current ? 'Votre offre' : included ? 'Inclus dans votre offre' : currentPrice > 0 ? `Passer à ${p.name} (+${p.price - currentPrice} $)` : `Passer à ${p.name}`}
+                  {current ? 'Votre offre' : included ? 'Inclus dans votre offre' : currentPrice > 0 && !gifted ? `Passer à ${p.name} (+${p.price - currentPrice} $)` : gifted ? `S’abonner à ${p.name} (${p.price} $/mois)` : `Passer à ${p.name}`}
                 </Button>
                 )
               )}
