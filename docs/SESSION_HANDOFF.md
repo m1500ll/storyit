@@ -246,3 +246,8 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 ## 2026-11-27 — Real trial conversion, low-credit upsell
 - Dashboard trial panel now counts PEOPLE since the beginning (admin-stats `trials.people`): received trial credits ("Essai gratuit…" since Nov 20 and the $1 "Essai N jours…" Nov 8–18) and paid ≥ $5 net of Whop refunds. Today: 39 took a trial, 10 paid (free 6/27, $1 4/12); Alfred still counts as paid because Whop's API still shows his $29 (pay_7JB9…) not refunded. Loay's $28.99 was refunded through a Whop dispute (substatus resolution_lost).
 - Low-credit email (DB trigger low_credits_email: paid plans, below 5,000 credits, once until topped up above 5,000; skipped for trials and auto top-up): now an upsell to the plan above (Starter→Creator, Creator→Pro, Pro→Studio; Studio: packs), packs and auto top-up second. `preview_to` sends an [APERÇU] copy only.
+
+## 2026-11-30 — Weekly TikTok trend watch
+- 18 accounts (no new big FR fruit account found by web search; lenivuniconnu and furot.ai47 returned 0 videos). Data in scratchpad veille_2026-11-30.
+- Added to MASTER_PROMPT: Modèle n°21 LE DÉCALÉ DANS LE TEMPS (premise in the first line; parts 2–4 each > 500k), hook 40 « Je prends les trois », À éviter: re-using a punchline that just went viral elsewhere (563k original vs 8k copy).
+- Deployed prompts and prompt-videos.
