@@ -2,30 +2,21 @@ import { Music, SlidersHorizontal } from 'lucide-react';
 import { universeScene } from '@/components/characters/UniverseGrid';
 import { cn } from '@/lib/cn';
 import { UNIVERSES, type Universe } from '@shared/characters.ts';
-import type { SubtitleStyle, VideoLength } from '@shared/promptVideo.ts';
+import type { SubtitleOptions, SubtitleStyle, VideoLength } from '@shared/promptVideo.ts';
+import { presetOptions } from '@shared/promptVideo.ts';
+import { SubtitleText } from './SubtitleLook';
 import { lengthLabel } from '@shared/promptVideo.ts';
 
-const LINE = ['Tu', 'm’as', 'menti', 'depuis', 'le', 'début'];
-
-/** the subtitle as it will be burned in, animated on the preview (karaoke: each word lights up in turn) */
-function LiveSubtitle({ style }: { style: SubtitleStyle }) {
+/** the subtitle as it will be burned in, animated on the preview (same look as the wizard's settings) */
+function LiveSubtitle({ style, opts }: { style: SubtitleStyle; opts?: SubtitleOptions }) {
   if (style === 'none') return null;
-  const shadow = '[text-shadow:0_2px_0_#000,0_-2px_0_#000,2px_0_0_#000,-2px_0_0_#000,0_4px_12px_rgba(0,0,0,.6)]';
-  return (
-    <p className={cn('px-3 text-center font-display text-[17px] font-extrabold leading-tight text-white', shadow, style === 'italique' && 'italic')}>
-      {LINE.map((w, i) => (
-        <span key={i} className="mr-1 inline-block" style={style === 'karaoke' ? { animation: `karaoke 3s ${i * 0.38}s infinite` } : undefined}>
-          {style === 'italique' ? w : w.toUpperCase()}
-        </span>
-      ))}
-    </p>
-  );
+  return <p className="px-3 text-center"><SubtitleText opts={opts ?? presetOptions(style)} /></p>;
 }
 
 /** The video being put together: the universe's scene drifting, the cast, the length, subtitles and music. */
-export function WizardPreview({ universe, cast, length, subtitles, music, story, className, mini, watermark }: {
+export function WizardPreview({ universe, cast, length, subtitles, subOpts, music, story, className, mini, watermark }: {
   universe: Universe; cast: { id: string; name: string; image: string | null }[]; length: VideoLength;
-  subtitles: SubtitleStyle; music: string | null; story: string; className?: string; mini?: boolean; watermark?: boolean;
+  subtitles: SubtitleStyle; subOpts?: SubtitleOptions; music: string | null; story: string; className?: string; mini?: boolean; watermark?: boolean;
 }) {
   return (
     <figure className={cn('relative aspect-[9/16] w-full overflow-hidden rounded-[1.75rem] border-[5px] border-zinc-900 bg-zinc-900 shadow-2xl shadow-violet-900/30', className)}
@@ -62,9 +53,12 @@ export function WizardPreview({ universe, cast, length, subtitles, music, story,
         )}
       </div>
 
+      {!mini && subOpts && subOpts.position !== 'bottom' && (
+        <div className={subOpts.position === 'top' ? 'absolute inset-x-0 top-[22%]' : 'absolute inset-x-0 top-1/2 -translate-y-1/2'}><LiveSubtitle style={subtitles} opts={subOpts} /></div>
+      )}
       {!mini && <figcaption className="absolute inset-x-0 bottom-0 space-y-3 p-3 pb-4">
         {story.trim() && <p className="line-clamp-2 px-1 text-center text-[11px] text-white/80">{story.trim()}</p>}
-        <LiveSubtitle style={subtitles} />
+        {(subOpts?.position ?? 'bottom') === 'bottom' && <LiveSubtitle style={subtitles} opts={subOpts} />}
         <div className="flex items-center justify-center">
           {music ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur">

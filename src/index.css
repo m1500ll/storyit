@@ -65,6 +65,10 @@
 @keyframes stepin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
 @keyframes karaoke { 0%, 8% { color: #fff; } 12%, 100% { color: #fde047; } }
+/* subtitle previews of the video wizard (one cycle = a block of words appearing) */
+@keyframes subpop { 0% { transform: scale(0.7); } 18% { transform: scale(1.1); } 28%, 100% { transform: scale(1); } }
+@keyframes subbounce { 0% { transform: scaleY(0.55); } 12% { transform: scaleY(1.2); } 22% { transform: scaleY(0.92); } 30%, 100% { transform: scaleY(1); } }
+@keyframes subfade { 0% { opacity: 0; } 20%, 100% { opacity: 1; } }
 @keyframes popin { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
 .anim-kenburns { animation: kenburns 14s ease-in-out infinite alternate; }
 .anim-stepin { animation: stepin 0.35s cubic-bezier(.2,.8,.2,1) both; }

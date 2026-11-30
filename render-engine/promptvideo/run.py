@@ -351,55 +351,94 @@ def timed_script_words(plan, kept, spoken):
     return out
 
 
+def ass_color(hexc, alpha="00"):
+    h = (hexc or "#FFFFFF").lstrip("#")
+    return f"&H{alpha}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
+
+
+def look_of(plan, style):
+    """the subtitle look of the order (wizard options); older orders only have a style name"""
+    lk = plan.get("subtitle_look")
+    if lk: return lk
+    old = {"karaoke": dict(active="#FFE500", anim="karaoke", upper=True, outline="thick", italic=False),
+           "italique": dict(active=None, anim="none", upper=False, outline="shadow", italic=True)}
+    base = dict(font="Inter Display", color="#FFFFFF", active=None, size=96, position="bottom", words=4, upper=True, anim="none", outline="thick", italic=False)
+    base.update(old.get(style, {}))
+    return base
+
+
 def subtitles_ass(plan, kept, style, spoken=None):
-    """ASS file: chunks of max 4 words shown one after the other (TikTok style), timed on the voices really spoken
-    (spoken_words) when available, otherwise on the script's line timings"""
-    looks = {  # PrimaryColour, SecondaryColour (karaoke: words switch from Secondary to Primary), italic, outline, shadow
-        "karaoke": ("&H0000E5FF", "&H00FFFFFF", 0, 7, 2),
-        "simple": ("&H00FFFFFF", "&H00FFFFFF", 0, 7, 2),
-        "italique": ("&H00FFFFFF", "&H00FFFFFF", -1, 4, 6),
-    }
-    pc, sc, it, ol, sh = looks.get(style, looks["simple"])
+    """ASS file: chunks of a few words shown one after the other (TikTok style), timed on the voices really spoken
+    (spoken_words) when available, otherwise on the script's line timings. The look (font, colours, size, position,
+    words at a time, capitals, animation, outline) comes from the wizard (plan["subtitle_look"])."""
+    lk = look_of(plan, style)
+    col, act = lk.get("color") or "#FFFFFF", lk.get("active")
+    anim, outline = lk.get("anim") or "none", lk.get("outline") or "thick"
+    if anim in ("highlight", "box", "karaoke") and not act: act = "#FFE500"
+    size = int(lk.get("size") or 96); per_chunk = max(1, min(4, int(lk.get("words") or 3)))
+    font = str(lk.get("font") or "Inter Display").replace(",", " ")
+    bold = -1 if font == "Inter Display" else 0
+    if font == "Inter Display": font = "Inter Display ExtraBold"
+    # karaoke: the words switch from Secondary (not yet said) to Primary (said)
+    primary, secondary = (ass_color(act), ass_color(col)) if anim == "karaoke" else (ass_color(col), ass_color(col))
+    border, ol, sh, olc, back = 1, 7, 2, "&H00000000", "&H96000000"
+    if outline == "thin": ol, sh = 3, 1
+    elif outline == "shadow": ol, sh, back = 1, 6, "&H64000000"
+    elif outline == "glow": ol, sh, olc = 5, 0, ass_color(col, "40")
+    elif outline == "box": border, ol, sh, olc, back = 3, 16, 0, "&H50000000", "&H50000000"
+    align, margin = {"top": (8, 330), "middle": (5, 0)}.get(lk.get("position"), (2, 560))
     head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
             "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
             "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-            f"Style: Sub,Inter Display ExtraBold,96,{pc},{sc},&H00000000,&H96000000,-1,{it},0,0,100,100,0,0,1,{ol},{sh},2,90,90,560,1\n"
-            "\n"
-            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
-    events, offset = [], 0.0
+            f"Style: Sub,{font},{size},{primary},{secondary},{olc},{back},{bold},{-1 if lk.get('italic') else 0},0,0,100,100,0,0,{border},{ol},{sh},{align},90,90,{margin},1\n"
+            "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    glow = "\\blur6" if outline == "glow" else ""
+    intro = {"pop": "\\fscx70\\fscy70\\t(0,110,\\fscx110\\fscy110)\\t(110,190,\\fscx100\\fscy100)",
+             "bounce": "\\fscy55\\t(0,90,\\fscy120)\\t(90,170,\\fscy92)\\t(170,240,\\fscy100)",
+             "fade": "\\fad(140,60)"}.get(anim, "")
+    up = (lambda t: t.upper()) if lk.get("upper", True) else (lambda t: t)
+
+    # the timed words: the voices really spoken, or the script's line timings shared evenly between the words
     timed = timed_script_words(plan, kept, spoken)
-    if timed:
-        chunks, cur = [], []
-        for w in timed:
-            if cur and (len(cur) >= 4 or w["line"] != cur[-1]["line"] or w["s"] - cur[-1]["e"] > 0.35): chunks.append(cur); cur = []
-            cur.append(w)
-            if re.search(r"[.!?,;:…]$", w["w"]): chunks.append(cur); cur = []
-        if cur: chunks.append(cur)
-        for k, ch in enumerate(chunks):
-            a, b = ch[0]["s"], ch[-1]["e"]
-            nxt = chunks[k + 1][0]["s"] if k + 1 < len(chunks) else None
-            if nxt is not None and (nxt < b or nxt - b < 0.3): b = nxt   # never overlap, no flicker between two chunks
-            up = (lambda t: t) if style == "italique" else (lambda t: t.upper())
-            if style == "karaoke":
-                text = " ".join(f"{{\\k{max(1, round((w['e'] - w['s'] if i == len(ch) - 1 else ch[i + 1]['s'] - w['s']) * 100))}}}{up(w['w'])}" for i, w in enumerate(ch))
-            else:
-                text = " ".join(up(w["w"]) for w in ch)
-            events.append(f"Dialogue: 0,{ass_time(a)},{ass_time(max(b, a + 0.1))},Sub,,0,0,0,,{text}")
-        return head + "\n".join(events) + "\n"
-    for c, (start, length) in zip(plan["clips"], kept):
-        for ln in c.get("lines") or []:
-            words = ass_escape(ln.get("text", "")).split()
-            a, b = max(0.0, float(ln["start"]) - start), min(length, float(ln["end"]) - start)
-            if not words or b <= a: continue
-            chunks = [words[k:k + 4] for k in range(0, len(words), 4)]
-            per = (b - a) / len(words)
-            t = a
-            for ch in chunks:
-                d = per * len(ch)
-                text = " ".join(f"{{\\k{max(1, round(per * 100))}}}{w}" for w in ch) if style == "karaoke" else " ".join(ch)
-                events.append(f"Dialogue: 0,{ass_time(offset + t)},{ass_time(offset + t + d)},Sub,,0,0,0,,{text if style == 'italique' else re.sub(r'(?<=})[^{]+', lambda m: m.group(0).upper(), text) if style == 'karaoke' else text.upper()}")
-                t += d
-        offset += length
+    if not timed:
+        timed, offset = [], 0.0
+        for c, (start, length) in zip(plan["clips"], kept):
+            for li, ln in enumerate(c.get("lines") or []):
+                words = ass_escape(ln.get("text", "")).split()
+                a, b = max(0.0, float(ln["start"]) - start), min(length, float(ln["end"]) - start)
+                if not words or b <= a: continue
+                per = (b - a) / len(words)
+                for k, w in enumerate(words):
+                    timed.append({"w": w, "s": offset + a + per * k, "e": offset + a + per * (k + 1), "line": (id(c), li)})
+            offset += length
+    chunks, cur = [], []
+    for w in timed:
+        if cur and (len(cur) >= per_chunk or w["line"] != cur[-1]["line"] or w["s"] - cur[-1]["e"] > 0.35): chunks.append(cur); cur = []
+        cur.append(w)
+        if re.search(r"[.!?,;:…]$", w["w"]): chunks.append(cur); cur = []
+    if cur: chunks.append(cur)
+    events = []
+    for k, ch in enumerate(chunks):
+        a, b = ch[0]["s"], ch[-1]["e"]
+        nxt = chunks[k + 1][0]["s"] if k + 1 < len(chunks) else None
+        if nxt is not None and (nxt < b or nxt - b < 0.3): b = nxt   # never overlap, no flicker between two chunks
+        b = max(b, a + 0.1)
+        if anim == "karaoke":
+            text = " ".join(f"{{\\k{max(1, round((w['e'] - w['s'] if i == len(ch) - 1 else ch[i + 1]['s'] - w['s']) * 100))}}}{up(w['w'])}" for i, w in enumerate(ch))
+            events.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Sub,,0,0,0,,{{{glow}}}{text}")
+        elif anim in ("highlight", "box") and len(ch) > 0:
+            # one event per word said: that word is coloured (and bigger, or in a coloured block), the others stay
+            for i, w in enumerate(ch):
+                s0 = a if i == 0 else w["s"]; e0 = ch[i + 1]["s"] if i + 1 < len(ch) else b
+                if e0 <= s0: continue
+                on = (f"{{\\c{ass_color(act)}\\fscx112\\fscy112}}" if anim == "highlight"
+                      else f"{{\\3c{ass_color(act)}\\c&H00FFFFFF&\\bord18\\blur0\\shad0}}")
+                parts = [f"{on}{up(x['w'])}{{\\r}}" if j == i else up(x["w"]) for j, x in enumerate(ch)]
+                pre = f"{{{glow}{intro if i == 0 else ''}}}" if (glow or (intro and i == 0)) else ""
+                events.append(f"Dialogue: 0,{ass_time(s0)},{ass_time(e0)},Sub,,0,0,0,,{pre}{' '.join(parts)}")
+        else:
+            pre = f"{{{intro}{glow}}}" if (intro or glow) else ""
+            events.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Sub,,0,0,0,,{pre}{' '.join(up(w['w']) for w in ch)}")
     return head + "\n".join(events) + "\n"
 
 

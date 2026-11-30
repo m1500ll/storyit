@@ -1,1 +1,6 @@
 caption.otf = Inter Display (c) The Inter Project Authors, SIL Open Font License 1.1 — https://github.com/rsms/inter
+Anton-Regular.ttf = Anton (c) Vernon Adams, SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/anton
+BebasNeue-Regular.ttf = Bebas Neue (c) Dharma Type, SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/bebasneue
+Bangers-Regular.ttf = Bangers (c) Vernon Adams, SIL Open Font License 1.1 — https://github.com/google/fonts/tree/main/ofl/bangers
+LuckiestGuy-Regular.ttf = Luckiest Guy (c) Astigmatic, Apache License 2.0 — https://github.com/google/fonts/tree/main/apache/luckiestguy
+PermanentMarker-Regular.ttf = Permanent Marker (c) Font Diner, Apache License 2.0 — https://github.com/google/fonts/tree/main/apache/permanentmarker

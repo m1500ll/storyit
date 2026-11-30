@@ -251,3 +251,9 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 - 18 accounts (no new big FR fruit account found by web search; lenivuniconnu and furot.ai47 returned 0 videos). Data in scratchpad veille_2026-11-30.
 - Added to MASTER_PROMPT: Modèle n°21 LE DÉCALÉ DANS LE TEMPS (premise in the first line; parts 2–4 each > 500k), hook 40 « Je prends les trois », À éviter: re-using a punchline that just went viral elsewhere (563k original vs 8k copy).
 - Deployed prompts and prompt-videos.
+
+## 2026-11-30 — Many more subtitle choices (Creative Studio videos)
+- Asked by a collaborator. `_shared/promptVideo.ts`: 14 presets (karaoke, mot-actif, pop, encadre, un-mot, bd, neon, affiche, jaune, boite, marqueur, minimal, simple, + legacy italique) and fine-tuning `SubtitleOptions` (6 fonts, 11 colours, active-word colour, 4 sizes, 3 positions, 1–4 words at a time, capitals, 7 animations, 5 outlines). `normalizeSubtitleOptions` validates; `subtitleLook` resolves to hex/px into `plan.subtitle_look`.
+- prompts: wizard sends `auto.subtitle_opts` → `data.options.subtitle_opts`.
+- Worker `subtitles_ass` rewritten (karaoke \k, per-word highlight / box events, pop/bounce/fade transforms, glow/box/shadow outlines, positions); older plans without subtitle_look keep their look. Fonts added (OFL/Apache): Anton, Bebas Neue, Luckiest Guy, Bangers, Permanent Marker in render-engine/public/fonts and public/fonts/sub (+ LICENSE).
+- UI: `src/components/prompts/SubtitleLook.tsx` (SubtitleText animated preview, SubtitlePicker), CreateWizard step 3, WizardPreview follows the look and position. Verified: every preset burned with ffmpeg/libass; wizard screenshot.

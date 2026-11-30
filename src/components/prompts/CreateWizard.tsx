@@ -5,6 +5,7 @@ import { Button, Card, useToast } from '@/components/ui';
 import { usePaywall } from '@/components/billing/Paywall';
 import { CastPicker } from '@/components/characters/CastPicker';
 import { UniverseGrid, universeScene } from '@/components/characters/UniverseGrid';
+import { SubtitlePicker } from './SubtitleLook';
 import { WizardPreview } from './WizardPreview';
 import { characters } from '@/services/characters';
 import { uploadMusic } from '@/services/music';
@@ -15,21 +16,12 @@ import { formatCredits, PROMPT_PROJECT_COST } from '@/services/credits';
 import { promptStudio } from '@/services/promptStudio';
 import { useCredits } from '@/hooks/useStore';
 import { LIBRARY, librarySheet, UNIVERSES, type Universe } from '@shared/characters.ts';
-import { MUSIC_TRACKS, SUBTITLE_STYLES, VIDEO_PRICES, watermarkSaving, type SubtitleStyle } from '@shared/promptVideo.ts';
+import { MUSIC_TRACKS, SUBTITLE_STYLES, VIDEO_PRICES, normalizeSubtitleOptions, presetOptions, watermarkSaving, type SubtitleOptions, type SubtitleStyle } from '@shared/promptVideo.ts';
 import { DEFAULT_VIDEO_LENGTH, lengthLabel, VIDEO_LENGTHS, type VideoLength } from '@shared/promptVideo.ts';
 
 const STEPS = ['Univers', 'Personnages', 'Durée', 'Personnalise', 'Ton histoire'] as const;
 const LENGTH_HINT: Record<VideoLength, string> = { 30: 'Court et percutant', 45: 'Recommandé', 60: 'Rémunérée par TikTok' };
 const total = (len: VideoLength) => PROMPT_PROJECT_COST + VIDEO_PRICES.eco[len];
-
-/** what the subtitle tile shows (a small imitation of the burned-in style) */
-function SubtitleSample({ id }: { id: SubtitleStyle }) {
-  if (id === 'none') return <span className="text-xs text-zinc-400">Sans sous-titres</span>;
-  const base = 'font-display text-lg leading-none tracking-tight [text-shadow:0_2px_0_#000,0_-2px_0_#000,2px_0_0_#000,-2px_0_0_#000]';
-  if (id === 'karaoke') return <span className={base}><span className="text-yellow-300">TU M’AS</span> <span className="text-white">MENTI</span></span>;
-  if (id === 'italique') return <span className={cn(base, 'italic text-white')}>tu m’as menti</span>;
-  return <span className={cn(base, 'text-white')}>TU M’AS MENTI</span>;
-}
 
 function Bars({ on }: { on: boolean }) {
   return (
@@ -42,7 +34,7 @@ function Bars({ on }: { on: boolean }) {
 /** The wizard's choices, kept in this browser so nothing is lost when the customer leaves to pay (Stripe brings them
  *  back with ?checkout=success) or reloads. Cleared once the video is launched. */
 const DRAFT_KEY = 'storyit:video-draft';
-type Draft = { step: number; universe: Universe; cast: string[]; length: VideoLength; subtitles: SubtitleStyle; music: string | null; story: string; watermark: boolean; at: number };
+type Draft = { step: number; universe: Universe; cast: string[]; length: VideoLength; subtitles: SubtitleStyle; subOpts?: SubtitleOptions; music: string | null; story: string; watermark: boolean; at: number };
 function readDraft(): Draft | null {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Draft | null;
@@ -61,7 +53,10 @@ export function CreateWizard() {
   const [universe, setUniverse] = useState<Universe>(draft?.universe ?? 'fruits');
   const [cast, setCast] = useState<string[]>(draft?.cast ?? []);
   const [length, setLength] = useState<VideoLength>(draft?.length ?? DEFAULT_VIDEO_LENGTH);
-  const [subtitles, setSubtitles] = useState<SubtitleStyle>(draft?.subtitles ?? 'karaoke');
+  const [subtitles, setSubtitlesRaw] = useState<SubtitleStyle>(SUBTITLE_STYLES.some((x) => x.id === draft?.subtitles) ? draft!.subtitles : 'karaoke');
+  const [subOpts, setSubOpts] = useState<SubtitleOptions>(() => normalizeSubtitleOptions(draft?.subOpts, SUBTITLE_STYLES.some((x) => x.id === draft?.subtitles) ? draft!.subtitles : 'karaoke'));
+  // a ready-made style resets the fine-tuning to its own look
+  const setSubtitles = (p: SubtitleStyle) => { setSubtitlesRaw(p); setSubOpts(presetOptions(p)); };
   const [music, setMusic] = useState<string | null>(draft ? draft.music : 'yara-yara');
   const [story, setStory] = useState(draft?.story ?? '');
   const [watermark, setWatermark] = useState(draft?.watermark ?? false); // opt-in: "Fait avec Storyit.fun" on the video for 10 % off
@@ -74,8 +69,8 @@ export function CreateWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, universe, cast, length, subtitles, music, story, watermark, at: Date.now() } satisfies Draft)); } catch { /* private mode */ }
-  }, [step, universe, cast, length, subtitles, music, story, watermark]);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, universe, cast, length, subtitles, subOpts, music, story, watermark, at: Date.now() } satisfies Draft)); } catch { /* private mode */ }
+  }, [step, universe, cast, length, subtitles, subOpts, music, story, watermark]);
   const [busy, setBusy] = useState(false);
   const [ideaBusy, setIdeaBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +128,7 @@ export function CreateWizard() {
     if (known && balance < due) { askToPay(); return; }
     setBusy(true); setError(null);
     try {
-      const p = await promptStudio.generate({ phase: 'script', story, universe, cast, length, auto: { subtitles, music, watermark } });
+      const p = await promptStudio.generate({ phase: 'script', story, universe, cast, length, auto: { subtitles, subtitle_opts: subOpts, music, watermark } });
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
       toast('C’est parti : votre vidéo se crée toute seule.');
       navigate(`/app/prompts/${p.id}`);
@@ -168,7 +163,7 @@ export function CreateWizard() {
       </ol>
 
       <div className="mt-5 flex items-center gap-4 lg:hidden">
-        <WizardPreview mini className="w-20 shrink-0 rounded-2xl border-[3px]" universe={universe} cast={castCards} length={length} subtitles={subtitles} music={music} story="" />
+        <WizardPreview mini className="w-20 shrink-0 rounded-2xl border-[3px]" universe={universe} cast={castCards} length={length} subtitles={subtitles} subOpts={subOpts} music={music} story="" />
         <p className="min-w-0 text-xs text-zinc-400"><span className="block font-semibold text-zinc-200">{UNIVERSES[universe].label} · {lengthLabel(length)}</span>{cast.length ? `${cast.length} personnage${cast.length > 1 ? 's' : ''} · ` : ''}{subtitles === 'none' ? 'sans sous-titres' : `sous-titres ${SUBTITLE_STYLES.find((x) => x.id === subtitles)?.label.toLowerCase()}`} · {music ? 'musique' : 'sans musique'}</p>
       </div>
       <div key={step} className="anim-stepin mt-6 motion-reduce:animate-none">
@@ -214,16 +209,7 @@ export function CreateWizard() {
             <h2 id="w-opt" className="text-balance font-display text-2xl text-zinc-50">Personnalise ta vidéo</h2>
             <p className="mt-1 text-sm text-zinc-400">Sous-titres et musique de fond, inclus sans supplément.</p>
             <h3 className="mt-5 text-sm font-semibold text-zinc-100">Sous-titres</h3>
-            <div role="radiogroup" aria-label="Style des sous-titres" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {SUBTITLE_STYLES.map((st) => (
-                <button key={st.id} type="button" role="radio" aria-checked={subtitles === st.id} onClick={() => setSubtitles(st.id)}
-                  className={cn('surface overflow-hidden text-center transition [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/60',
-                    subtitles === st.id ? 'border-violet-500 ring-2 ring-violet-500/40' : 'hover:border-violet-400/40')}>
-                  <span className="grid h-20 place-items-center bg-gradient-to-b from-zinc-700 to-zinc-900 px-2"><SubtitleSample id={st.id} /></span>
-                  <span className={cn('block py-2 text-xs font-medium', subtitles === st.id ? 'text-violet-200' : 'text-zinc-300')}>{st.label}</span>
-                </button>
-              ))}
-            </div>
+            <SubtitlePicker preset={subtitles} opts={subOpts} onPreset={setSubtitles} onOpts={setSubOpts} />
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-zinc-100">Musique de fond</h3>
               <div role="tablist" aria-label="Source de la musique" className="inline-flex rounded-xl border border-line/10 p-0.5">
@@ -333,7 +319,7 @@ export function CreateWizard() {
      </div>
      <aside className="hidden lg:block" aria-label="Aperçu de la vidéo">
        <div className="sticky top-24">
-         <WizardPreview universe={universe} cast={castCards} length={length} subtitles={subtitles} music={music} story={story} watermark={watermark} />
+         <WizardPreview universe={universe} cast={castCards} length={length} subtitles={subtitles} subOpts={subOpts} music={music} story={story} watermark={watermark} />
          <p className="mt-3 text-center text-xs text-zinc-500">Aperçu : ta vidéo prend forme à chaque choix</p>
        </div>
      </aside>
