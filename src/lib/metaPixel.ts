@@ -4,7 +4,7 @@
  *  - Events sent: PageView (every page), CompleteRegistration (new account), InitiateCheckout (a payment opens),
  *    StartTrial / Subscribe / Purchase (back from the checkout with ?checkout=success). */
 
-export const META_PIXEL_ID: string = (import.meta.env.VITE_META_PIXEL_ID as string | undefined) ?? '';
+export const META_PIXEL_ID: string = (import.meta.env.VITE_META_PIXEL_ID as string | undefined) || '1150383341245955'; // Storyit pixel (Meta Events Manager)
 
 const CONSENT_KEY = 'storyit:ads-consent';
 const PENDING_KEY = 'storyit:pixel-checkout';
