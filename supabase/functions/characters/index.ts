@@ -65,14 +65,14 @@ async function drawSheet(prompt: string, photo: { bytes: Uint8Array; type: strin
   let res: Response;
   if (photo) {
     const form = new FormData();
-    form.append('model', 'gpt-image-1.5'); form.append('prompt', prompt); form.append('size', '1536x1024'); form.append('quality', 'high');
+    form.append('model', 'gpt-image-2'); form.append('prompt', prompt); form.append('size', '1536x1024'); form.append('quality', 'high');
     form.append('output_format', 'jpeg'); form.append('output_compression', '88'); form.append('n', '1');
     form.append('image[]', new Blob([photo.bytes], { type: photo.type }), `photo.${photo.type.split('/')[1]}`);
     res = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', headers: { Authorization: `Bearer ${key}` }, body: form, signal: AbortSignal.timeout(300_000) });
   } else {
     res = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', signal: AbortSignal.timeout(300_000),
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-image-1.5', prompt, size: '1536x1024', quality: 'high', output_format: 'jpeg', output_compression: 88, n: 1 }) });
+      body: JSON.stringify({ model: 'gpt-image-2', prompt, size: '1536x1024', quality: 'high', output_format: 'jpeg', output_compression: 88, n: 1 }) });
   }
   const d = await res.json();
   if (!res.ok || !d?.data?.[0]?.b64_json) throw new Error(String(d?.error?.message ?? res.status));

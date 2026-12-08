@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
     if (typeof prompt !== 'string' || typeof image !== 'string') return json({ error: 'prompt and image required' }, 400);
     const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
     const fd = new FormData();
-    fd.append('model', 'gpt-image-1.5'); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', quality); fd.append('n', '1');
+    fd.append('model', 'gpt-image-2'); fd.append('prompt', prompt); fd.append('size', size); fd.append('quality', quality); fd.append('n', '1');
     fd.append('image', new Blob([bytes], { type: 'image/png' }), 'image.png');
     fd.append('mask', new Blob([bytes], { type: 'image/png' }), 'mask.png');
     const r = await fetch('https://api.openai.com/v1/images/edits', { method: 'POST', signal: AbortSignal.timeout(240_000), headers: { Authorization: `Bearer ${Deno.env.get('OPENAI_API_KEY')}` }, body: fd });
@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
     if (typeof prompt !== 'string' || prompt.length < 20 || prompt.length > 8000) return json({ error: 'prompt required' }, 400);
     const r = await fetch('https://api.openai.com/v1/images/generations', { method: 'POST', signal: AbortSignal.timeout(240_000),
       headers: { Authorization: `Bearer ${Deno.env.get('OPENAI_API_KEY')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-image-1.5', prompt, size: ['1536x1024', '1024x1536', '1024x1024'].includes(size) ? size : '1536x1024',
+      body: JSON.stringify({ model: 'gpt-image-2', prompt, size: ['1536x1024', '1024x1536', '1024x1024'].includes(size) ? size : '1536x1024',
         quality: ['low', 'medium', 'high'].includes(quality) ? quality : 'high', n: 1,
         ...(transparent ? { background: 'transparent', output_format: 'png' } : { output_format: 'jpeg', output_compression: 88 }) }) });
     const d = await r.json();
@@ -190,6 +190,12 @@ Deno.serve(async (req) => {
     const bytes = new Uint8Array(await r.arrayBuffer());
     let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return json({ b64: btoa(bin) });
+  }
+  if (url.searchParams.get('openai_models') === '1') { // operator: the OpenAI models this key can call (image models first)
+    const r = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${Deno.env.get('OPENAI_API_KEY')}` } });
+    const d = await r.json().catch(() => ({}));
+    const ids = (d.data ?? []).map((m: any) => String(m.id)).sort();
+    return json({ image: ids.filter((x: string) => /image|dall/i.test(x)), count: ids.length, error: d.error ?? null });
   }
   if (url.searchParams.get('gemini_models') === '1') { // operator: the Gemini models this key can call
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' } });

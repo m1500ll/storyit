@@ -8,9 +8,9 @@ export { DEFAULT_VIDEO_LENGTH, isVideoLength, LENGTH_RANGE, lengthLabel, VIDEO_L
 export type VideoQuality = 'eco' | 'standard' | 'premium';
 /** generation settings of each quality (the price comes from VIDEO_PRICES) */
 export const VIDEO_TIERS: Record<VideoQuality, { image_model: string; image_quality: 'low' | 'medium' | 'high'; video_model: string; resolution: '480p' | '720p' }> = {
-  eco: { image_model: 'gpt-image-1.5', image_quality: 'medium', video_model: 'grok-imagine-video-1.5-lite', resolution: '480p' },
-  standard: { image_model: 'gpt-image-1.5', image_quality: 'medium', video_model: 'grok-imagine-video', resolution: '720p' },
-  premium: { image_model: 'gpt-image-1.5', image_quality: 'high', video_model: 'grok-imagine-video-1.5', resolution: '720p' },
+  eco: { image_model: 'gpt-image-2', image_quality: 'medium', video_model: 'grok-imagine-video-1.5-lite', resolution: '480p' },
+  standard: { image_model: 'gpt-image-2', image_quality: 'medium', video_model: 'grok-imagine-video', resolution: '720p' },
+  premium: { image_model: 'gpt-image-2', image_quality: 'high', video_model: 'grok-imagine-video-1.5', resolution: '720p' },
 };
 export const isQuality = (q: unknown): q is VideoQuality => typeof q === 'string' && q in VIDEO_TIERS;
 /** qualities customers can order right now (Standard and Premium are paused: too costly for the price people pay) */
