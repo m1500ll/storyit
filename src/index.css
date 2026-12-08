@@ -11,7 +11,7 @@
     --zinc-50: 250 250 250; --zinc-100: 244 244 245; --zinc-200: 228 228 231; --zinc-300: 212 212 216;
     --zinc-400: 161 161 170; --zinc-500: 142 142 154; --zinc-600: 122 122 134;
     --line: 255 255 255;
-    --violet-200: 221 214 254; --violet-300: 196 181 253; --violet-400: 167 139 250;
+    --violet-200: 221 214 254; --violet-300: 196 181 253; --violet-400: 167 139 250; --violet-500: 139 92 246; --violet-600: 124 58 237;
     --coral-300: 253 164 164; --coral-400: 251 138 122;
     --emerald-200: 167 243 208; --emerald-300: 110 231 183;
     --amber-100: 254 243 199; --amber-200: 253 230 138; --amber-300: 252 211 77;
@@ -26,12 +26,28 @@
     --zinc-50: 12 11 18; --zinc-100: 22 21 30; --zinc-200: 36 35 46; --zinc-300: 58 56 70;
     --zinc-400: 82 80 96; --zinc-500: 98 96 112; --zinc-600: 108 106 122;
     --line: 24 20 48;
-    --violet-200: 91 33 182; --violet-300: 109 40 217; --violet-400: 124 58 237;
+    --violet-200: 91 33 182; --violet-300: 109 40 217; --violet-400: 124 58 237; --violet-500: 139 92 246; --violet-600: 124 58 237;
     --coral-300: 154 52 18; --coral-400: 194 65 12; /* 300 = text on coral tints: 4.5:1 on the light coral surfaces */
     --emerald-200: 4 108 78; --emerald-300: 4 120 87;
     --amber-100: 120 53 15; --amber-200: 146 64 14; --amber-300: 180 83 9;
     --sky-300: 3 105 161;
     --grid-alpha: 0.07;
+  }
+  /* Studio C (Dec 2026): the public pages (landing, pricing, sign-in, ambassadors). Warm off-white, ink text, black
+     pill buttons, ONE accent (cherry red) used sparingly; the videos are the only colourful thing on the page. */
+  .theme-studio {
+    color-scheme: light;
+    --ink-950: 250 250 247; --ink-900: 255 255 255; --ink-850: 244 243 239; --ink-800: 236 234 229; --ink-700: 224 221 214; --ink-600: 205 201 193;
+    --zinc-50: 17 17 17; --zinc-100: 24 24 24; --zinc-200: 40 40 40; --zinc-300: 64 64 64;
+    --zinc-400: 92 92 92; --zinc-500: 107 107 107; --zinc-600: 120 120 120;
+    --line: 17 17 17;
+    --violet-200: 176 34 30; --violet-300: 196 40 35; --violet-400: 227 52 47; --violet-500: 38 38 38; --violet-600: 17 17 17;
+    --coral-300: 176 34 30; --coral-400: 227 52 47;
+    --emerald-200: 4 108 78; --emerald-300: 4 120 87;
+    --amber-100: 120 53 15; --amber-200: 146 64 14; --amber-300: 180 83 9;
+    --sky-300: 3 105 161;
+    --grid-alpha: 0.05;
+    background-color: rgb(250 250 247); color: rgb(17 17 17);
   }
   html { transition: background-color 0.2s ease; }
   ::selection { @apply bg-violet-500/40 text-white; }
@@ -48,6 +64,11 @@
   .surface { @apply rounded-2xl border border-line/[0.07] bg-ink-900; }
   /* dark theme: frosted glass cards over the neon-city backdrop */
   :root:not([data-theme='light']) .surface { @apply border-violet-400/[0.16] bg-ink-900/75 backdrop-blur-md; }
+  /* Studio C: display font = Inter Display (tight), white cards, flat black buttons instead of violet gradients */
+  .theme-studio .font-display, .theme-studio .font-hero { font-family: 'Clip Caption', Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; font-style: normal; }
+  .theme-studio .surface { @apply border-line/[0.08] bg-white; backdrop-filter: none; box-shadow: none; }
+  .theme-studio .bg-gradient-to-r.from-violet-600, .theme-studio .bg-gradient-to-br.from-violet-600 { background-image: none; background-color: rgb(17 17 17); }
+  .theme-studio .shadow-glow { box-shadow: none; }
   .label { @apply text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500; }
   .input {
     @apply w-full rounded-xl border border-line/[0.09] bg-ink-850 px-4 py-3 text-sm text-zinc-100

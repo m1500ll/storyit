@@ -271,3 +271,10 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 ## 2026-12-08 — Ambassador programme
 - Public page /ambassadeur (src/pages/AmbassadorPage.tsx): sign-up form (first name, e-mail, TikTok, time, 18+) → affiliate function `apply` creates an affiliate kind 'ambassador', commission_rate 0.30 (first payment of each customer, 7-day click window, as record_affiliate_payment does) and returns the link + dashboard (/partner/<secret>); then the guide (3 scripts, rules: « collaboration commerciale », no earnings promise). Migration 0067 (kind, email, tiktok, availability; unique e-mail per ambassador). Owner's choice: say « 30 % sur chaque client que tu ramènes »; the rules state it is the first payment.
 - Ambassador scripts rewritten from 7 TikToks promoting another AI video SaaS (7k–298k views): best = phone filming the screen + word-by-word captions + « pépite » hook + result shown fast + « Commente X pour le lien » (298k, 3,092 comments); face-cam pain hook tutorial; « Génère-moi… » montage with the site name at the end; beginner vs expert. 16–67 s, best 36–55 s. Avoided: fake income claims.
+
+## Dec 8 2026: public redesign "Style C" (editorial, light)
+- `.theme-studio` (src/index.css) = warm off-white #FAFAF7, ink #111, ONE accent cherry #E3342F (mapped on violet-200..400), black pill buttons (violet-500/600 = ink). Owner rejected neon/violet palettes as "very AI".
+- `VideoWall` (src/components/landing/VideoWall.tsx): transparent drifting wall of real video posters, used behind the landing Hero (PC 7 cols, mobile 4) and the login page.
+- Landing root + `MarketingNavbar studio` (light bar), AuthPage single centred white card over the wall (AuthShowcase no longer used).
+- UniverseGrid: picture framed at the images' real ratio (2:3 scenes, 3:4 characters), label below, no cropped heads.
+- Phase 2 (not done): app interior still dark/violet; pricing/ambassador pages not yet on theme-studio.

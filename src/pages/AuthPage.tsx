@@ -2,9 +2,9 @@ import { ArrowLeft, Gift } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useSeo } from '@/lib/seo';
-import { Button, LangSwitch, Logo, ThemeToggle } from '@/components/ui';
+import { Button, LangSwitch, Logo } from '@/components/ui';
 import { storedLang, type Lang } from '@/lib/lang';
-import { AuthShowcase, AuthShowcaseStrip } from '@/components/auth/AuthShowcase';
+import { VideoWall } from '@/components/landing/VideoWall';
 import { GoogleIcon } from '@/components/ui/GoogleIcon';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -128,19 +128,18 @@ export default function AuthPage() {
   const copy = COPY[mode];
   const invited = !!pendingReferral();
   return (
-    <div className="min-h-screen bg-ink-950 text-zinc-100 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="theme-studio min-h-screen bg-ink-950 text-zinc-100">
       <main className="relative flex min-h-screen flex-col overflow-hidden px-4 py-6 sm:px-8">
-        <div className="pointer-events-none absolute -left-32 -top-32 h-[420px] w-[420px] rounded-full bg-violet-400/25 blur-[110px]" />
-        <div className="pointer-events-none absolute -bottom-40 right-0 h-[380px] w-[380px] rounded-full bg-coral-500/20 blur-[110px]" />
-        <div className="absolute right-4 top-5 z-10 flex items-center gap-2 sm:right-8"><LangSwitch lang={lang} onChange={setLang} className="border-line/10 text-zinc-300 hover:bg-line/[0.06]" /><ThemeToggle /></div>
+        <VideoWall columns={8} opacity={0.18} className="hidden md:block" />
+        <VideoWall columns={4} opacity={0.16} className="md:hidden" />
+        <div className="absolute right-4 top-5 z-10 flex items-center gap-2 sm:right-8"><LangSwitch lang={lang} onChange={setLang} className="border-line/10 bg-white/70 text-zinc-300 hover:bg-line/[0.06]" /></div>
         <Link to={lang === 'fr' ? '/' : '/en'} className="relative self-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50" aria-label="Storyit home"><Logo /></Link>
         <div className="relative mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
-        <AuthShowcaseStrip />
-        <div className="rounded-3xl border border-line/[0.07] bg-ink-900/90 p-7 shadow-[0_30px_80px_-30px_rgba(76,29,149,0.35)] backdrop-blur sm:p-8">
+        <div className="rounded-3xl border border-line/[0.08] bg-white/90 p-7 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.25)] backdrop-blur-md sm:p-8">
         <h1 className="font-display text-4xl leading-tight text-zinc-50">{copy.title}</h1>
         <p className="mt-1 text-sm text-zinc-500">{copy.sub}</p>
         {mode === 'signup' && invited && (
-          <p className="mt-4 flex items-start gap-2 rounded-xl border border-violet-500/30 bg-violet-500/10 px-3 py-2 text-xs text-zinc-100">
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-violet-500/30 bg-violet-400/[0.06] px-3 py-2 text-xs text-zinc-100">
             <Gift className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" aria-hidden />
             Invité par un ami : {formatCredits(REFERRAL_FRIEND_BONUS)} crédits offerts avec votre premier abonnement.
           </p>
@@ -156,7 +155,7 @@ export default function AuthPage() {
         {mode !== 'forgot' && googleEnabled && (
           <>
             <button onClick={google} disabled={loading !== null}
-              className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-xl bg-white text-sm font-medium text-zinc-900 transition hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 disabled:opacity-60">
+              className="mt-6 flex h-11 w-full items-center justify-center gap-3 rounded-full border border-line/15 bg-white text-sm font-medium text-zinc-50 transition hover:bg-ink-850 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50 disabled:opacity-60">
               <GoogleIcon />{loading === 'google' ? L.redirect : L.google}
             </button>
             <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-widest text-zinc-600">
@@ -188,7 +187,7 @@ export default function AuthPage() {
                 {loading === 'resend' ? '…' : L.resend}</button>
             )}
           </div>
-          <Button type="submit" className="w-full" loading={loading === 'form'} disabled={loading === 'google'}>{copy.cta}</Button>
+          <Button type="submit" className="w-full rounded-full" loading={loading === 'form'} disabled={loading === 'google'}>{copy.cta}</Button>
         </form>
 
         {mode === 'forgot' ? (
@@ -206,7 +205,6 @@ export default function AuthPage() {
         </div>
         </div>
       </main>
-      <AuthShowcase lang={lang} />
     </div>
   );
 }

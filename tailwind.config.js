@@ -17,7 +17,7 @@ export default {
         zinc: { ...scale('zinc', [50, 100, 200, 300, 400, 500, 600]), 900: '#18181b' },
         // Hairlines and tints: white on dark, deep ink on light.
         line: v('line'),
-        violet: { 200: v('violet-200'), 300: v('violet-300'), 400: v('violet-400'), 500: '#8b5cf6', 600: '#7c3aed' },
+        violet: { 200: v('violet-200'), 300: v('violet-300'), 400: v('violet-400'), 500: v('violet-500'), 600: v('violet-600') },
         coral: { 300: v('coral-300'), 400: v('coral-400'), 500: '#f4715f' },
         emerald: { 200: v('emerald-200'), 300: v('emerald-300'), 400: '#34d399', 500: '#10b981' },
         amber: { 100: v('amber-100'), 200: v('amber-200'), 300: v('amber-300'), 400: '#fbbf24', 500: '#f59e0b' },

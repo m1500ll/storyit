@@ -31,8 +31,8 @@ export default function LandingPage({ lang = 'fr' }: { lang?: Lang }) {
   const cta = fr ? 'Offre de lancement : 29 $/mois au lieu de 45 $, ou −20 % à l’année. Sans engagement.' : 'Launch offer: $29/mo instead of $45, or −20% yearly. Cancel anytime.';
   return (
     <LangProvider value={lang}>
-    <div lang={lang} className="min-h-screen bg-ink-950">
-      <MarketingNavbar overlay langTo={fr ? '/en' : '/'} />
+    <div lang={lang} className="theme-studio min-h-screen bg-ink-950">
+      <MarketingNavbar overlay studio langTo={fr ? '/en' : '/'} />
       <main id="main">
       <Hero />
       <Showcase />
