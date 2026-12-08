@@ -12,13 +12,25 @@ const TIME = [['15', '15 min / jour'], ['30', '30 min / jour'], ['60', '1 h / jo
 
 /** the 3 videos an ambassador posts (same "here is the method" format as the TikTok tutorials that work) */
 const SCRIPTS = [
-  { title: 'Vidéo 1 · La méthode Fruit Drama', lines: ['Accroche (face caméra) : « Les vidéos de fruits IA font des millions de vues. Voilà comment elles sont faites. »',
-    'Filme ton écran : storyit.fun → « Créer une vidéo » → tape une idée (« une banane pauvre trouve une enveloppe pleine de billets »).',
-    'Montre la vidéo finie : personnages, voix, sous-titres, musique.', 'Fin : « Le lien est dans ma bio. »'] },
-  { title: 'Vidéo 2 · Avant / après', lines: ['Accroche : « Une idée en une ligne… et 2 minutes plus tard, ça. »',
-    'Montre ton idée écrite, puis coupe directement sur la vidéo finie.', 'Fin : « Storyit, lien en bio. »'] },
-  { title: 'Vidéo 3 · Le compte en 30 jours', lines: ['Accroche : « Je lance un compte de fruits IA, une vidéo par jour, sans savoir monter. »',
-    'Montre comment tu crées la vidéo du jour avec Storyit, puis poste chaque jour la suite de ton défi.', 'Fin : « Tu veux faire pareil ? Lien en bio. »'] },
+  { title: 'Format 1 · « La pépite » (le plus efficace)', lines: [
+    'Filme l’écran de ton ordi ou de ton téléphone avec ton téléphone (pas besoin de montrer ton visage). Ajoute de gros sous-titres, mot par mot.',
+    'Accroche : « Créer des vidéos de fruits IA virales en 2 minutes ? C’est une pépite que j’ai trouvée il y a quelques jours. »',
+    'Montre : storyit.fun → tu tapes ton idée en une ligne → tu choisis les personnages → « Générer ».',
+    'Fais jouer la vidéo finie quelques secondes : personnages, voix, sous-titres, musique.',
+    'Fin : « Tu veux le lien ? Commente FRUIT et je te l’envoie. » (réponds à chacun à la main, et mets aussi le lien dans ta bio)'] },
+  { title: 'Format 2 · Le tuto face caméra', lines: [
+    'Accroche face caméra, une phrase qui parle d’un problème : « Arrête de passer des heures à monter tes vidéos. »',
+    '« Je te montre un site qui crée toute la vidéo à ta place. Il s’appelle Storyit. »',
+    'Alterne ton visage et l’écran : l’idée tapée, la génération, la vidéo finie.',
+    'Fin : « C’est tout. Commente IA et je t’envoie le lien. »'] },
+  { title: 'Format 3 · « Génère-moi… »', lines: [
+    'Enchaîne 3 idées dites à voix haute, chacune suivie de la vidéo créée : « Génère-moi une banane qui trouve une enveloppe pleine de billets… »',
+    'Ne dis le nom du site qu’à la fin : « Le site qui fait toutes ces vidéos s’appelle Storyit. Lien en bio. »'] },
+  { title: 'Format 4 · Débutant vs expert', lines: [
+    'Accroche : « La différence entre un débutant et un expert sur Storyit. »',
+    'Le débutant : il crée une vidéo au hasard, la poste, fait 500 vues.',
+    'L’expert : il choisit UNE niche (Fruit Drama), fait une série « Partie 1, 2, 3 », et poste la suite en réponse aux commentaires qui la réclament.',
+    'Fin : « Et toi, t’es quel niveau ? Lien en bio. »'] },
 ];
 
 /** Public ambassador programme: anyone (18+) signs up and gets a partner link, a live dashboard and the videos to post. */
@@ -70,7 +82,7 @@ export default function AmbassadorPage() {
           </section>
           <section className="mt-4" aria-labelledby="amb-scripts">
             <h2 id="amb-scripts" className="font-display text-xl text-zinc-50">3. Les vidéos à poster</h2>
-            <p className="mt-1 text-sm text-zinc-400">Une vidéo par jour, c’est l’idéal. Tourne-les à ta façon, avec ton téléphone.</p>
+            <p className="mt-1 text-sm text-zinc-400">Une vidéo par jour, c’est l’idéal. Les meilleures font 20 à 45 secondes et montrent le résultat très vite. Tourne-les à ta façon, avec ton téléphone.</p>
             <div className="mt-3 grid gap-3">
               {SCRIPTS.map((s) => (
                 <div key={s.title} className="surface rounded-2xl p-5">
@@ -97,7 +109,7 @@ export default function AmbassadorPage() {
               <h1 className="mt-4 text-balance font-display text-4xl leading-[1.05] text-zinc-50 sm:text-6xl">Un complément de revenu, depuis ton téléphone</h1>
               <p className="mt-4 max-w-xl text-lg text-zinc-300">Fais découvrir Storyit, l’outil qui crée des vidéos de fruits IA virales, et touche <strong className="text-zinc-50">30 % sur chaque client que tu ramènes</strong>.</p>
               <ul className="mt-6 space-y-2 text-zinc-300">
-                {['Inscription gratuite, sans expérience', 'Les vidéos à poster te sont données, étape par étape', 'Tes gains en direct sur ton tableau de bord'].map((t) => (
+                {['Inscription gratuite, sans expérience', '4 formats de vidéos testés, expliqués étape par étape', 'Tes gains en direct sur ton tableau de bord'].map((t) => (
                   <li key={t} className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />{t}</li>
                 ))}
               </ul>
