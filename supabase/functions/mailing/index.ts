@@ -232,6 +232,38 @@ L'équipe Storyit
 
 Vous recevez cet e-mail car vous avez un compte Storyit. Se désinscrire : ${unsub}`,
   },
+  // Dec 2026: the "we're back" email to every account without a plan (Storyit refocused on AI fruit videos)
+  comeback_dec: {
+    subject: '🍓 Storyit est de retour (et ça n’a plus rien à voir)',
+    audience: 'free',
+    html: (unsub) => shell(`<tr><td style="display:none;max-height:0;overflow:hidden;font-size:1px;color:#ffffff">Fruit Drama en 1 clic, nouveau moteur d’images, 14 styles de sous-titres.</td></tr>
+<tr><td style="font-size:28px;line-height:1.2;font-weight:800;color:#1f1b2e;padding-bottom:12px">On est de retour. <span style="color:#7c3aed">En beaucoup plus fort.</span></td></tr>
+<tr><td style="font-size:16px;line-height:1.6">On a mis l’atelier en pause pour tout reprendre. Storyit fait maintenant une seule chose, et il la fait à fond : <strong>les vidéos de fruits IA qui cartonnent sur TikTok</strong>.</td></tr>
+<tr><td style="padding:16px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f0ff;border-radius:12px;padding:14px 18px;font-size:15px;line-height:1.9">
+<tr><td>🍓 <strong>Fruit Drama en 1 clic</strong> : une idée, et la vidéo sort avec personnages, voix, sous-titres et musique</td></tr>
+<tr><td>🎨 <strong>Nouveau moteur d’images</strong> : des personnages plus beaux et plus nets</td></tr>
+<tr><td>✍️ <strong>14 styles de sous-titres</strong>, et tout se règle : police, couleurs, taille, animation</td></tr>
+<tr><td>🔥 <strong>Les formats qui marchent sur TikTok</strong>, ajoutés au studio chaque semaine</td></tr></table></td></tr>
+<tr><td align="center" style="padding:18px 0 8px"><a href="${APP}/app/prompts" style="display:inline-block;background:#7c3aed;color:#ffffff;text-decoration:none;font-weight:700;font-size:17px;padding:16px 30px;border-radius:12px">Créer ma vidéo maintenant</a></td></tr>
+<tr><td style="font-size:13px;line-height:1.6;color:#4b4560;text-align:center">Pas encore essayé ? <strong>3 jours gratuits</strong> sur Creator, Pro ou Studio (carte demandée, 0 $ aujourd’hui). Ou <strong>Starter dès 9 $/mois</strong>, sans engagement.</td></tr>`, unsub),
+    text: (unsub) => `On est de retour. En beaucoup plus fort.
+
+On a mis l'atelier en pause pour tout reprendre. Storyit fait maintenant une seule chose, et il la fait à fond : les vidéos de fruits IA qui cartonnent sur TikTok.
+
+- Fruit Drama en 1 clic : une idée, et la vidéo sort avec personnages, voix, sous-titres et musique
+- Nouveau moteur d'images : des personnages plus beaux et plus nets
+- 14 styles de sous-titres, et tout se règle : police, couleurs, taille, animation
+- Les formats qui marchent sur TikTok, ajoutés au studio chaque semaine
+
+Créer ma vidéo maintenant : ${APP}/app/prompts
+
+Pas encore essayé ? 3 jours gratuits sur Creator, Pro ou Studio (carte demandée, 0 $ aujourd'hui). Ou Starter dès 9 $/mois, sans engagement.
+
+À très vite,
+L'équipe Storyit
+
+Vous recevez cet e-mail car vous avez un compte Storyit. Se désinscrire : ${unsub}`,
+  },
   // free accounts that already used their trial and did not stay: the Creator plan
   upgrade_after_trial: {
     subject: 'Tes vidéos t’attendent sur Storyit',
