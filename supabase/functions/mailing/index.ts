@@ -707,7 +707,8 @@ ${up ? `<tr><td>🚀 <strong>${up.name}</strong> : ${up.videos} vidéos de 30 s 
     return Response.json(res.ok ? { sent: true, id: data.id } : { error: data }, { status: res.ok ? 200 : 502 });
   }
   if (!isCampaign && (req.headers.get('Authorization') !== `Bearer ${Deno.env.get('MAILING_TOKEN')}` || !Deno.env.get('MAILING_TOKEN'))) return new Response('Unauthorized', { status: 401 });
-  const { campaign, test_to, scheduled_at, cancel, direct, only } = await req.json().catch(() => ({})) as { campaign?: string; test_to?: string; scheduled_at?: string; cancel?: boolean; only?: string[];
+  const reqBody = await req.json().catch(() => ({}));
+  const { campaign, test_to, scheduled_at, cancel, direct, only } = reqBody as { campaign?: string; test_to?: string; scheduled_at?: string; cancel?: boolean; only?: string[];
     direct?: { to: string; subject: string; html: string; text: string; reply_to?: string } };
   if (direct) { // one business e-mail (partnership request…), replies go to reply_to
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(direct.to ?? '') || !direct.subject || !direct.html || !direct.text) return Response.json({ error: 'to, subject, html and text are required' }, { status: 400 });
@@ -772,8 +773,12 @@ ${up ? `<tr><td>🚀 <strong>${up.name}</strong> : ${up.videos} vidéos de 30 s 
   if (c.audience === 'list' && !(Array.isArray(only) && only.length)) return Response.json({ error: 'this campaign needs the list of user ids (only)' }, { status: 400 });
   const pick = c.audience === 'list' ? new Set((only ?? []).filter((x) => typeof x === 'string')) : null;
   const targets = list.users.filter((u) => u.email && u.email_confirmed_at && !skip.has(u.id) && (!pick || pick.has(u.id)));
-  const result = { sent: 0, failed: [] as string[], skipped: list.users.length - targets.length };
-  for (const u of targets) {
+  const result = { sent: 0, failed: [] as string[], skipped: list.users.length - targets.length, remaining: 0 };
+  // big campaigns go out in batches (one call cannot run long enough for hundreds of e-mails): `batch` caps this call,
+  // the people already sent are skipped by the next call
+  const batch = Math.max(1, Math.min(500, Number((reqBody as { batch?: unknown }).batch) || 500));
+  result.remaining = Math.max(0, targets.length - batch);
+  for (const u of targets.slice(0, batch)) {
     try {
       const id = await sendOne(u.email!, u.id, c, scheduled_at);
       await admin.from('email_sends').insert({ user_id: u.id, campaign, resend_id: id, sent_at: scheduled_at ?? new Date().toISOString() });
