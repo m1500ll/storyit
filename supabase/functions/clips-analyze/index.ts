@@ -368,6 +368,8 @@ Deno.serve(async (req) => {
   };
   const { data: who } = await admin.from('profiles').select('plan, trial_ends_at, is_admin').eq('id', user.id).single();
   if (!who?.is_admin) {
+    // AI clipping is reserved to the owner since Dec 2026 (Storyit focuses on AI fruit videos)
+    if (Deno.env.get('CLIPPING_PUBLIC') !== 'true') return refuse('Le clipping IA n’est plus disponible.', 'clipping_closed');
     if (!who?.plan || who.plan === 'free') {
       return refuse('Le clipping IA est réservé aux abonnés. Choisis une formule pour l’utiliser.', 'subscription_required');
     }

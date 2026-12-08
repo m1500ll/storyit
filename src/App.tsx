@@ -1,3 +1,4 @@
+import { AdminOnly } from '@/components/layout/AdminOnly';
 import { SocialPause } from '@/components/layout/SocialPause';
 import { AnimatedPause } from '@/components/layout/AnimatedPause';
 import { lazy, Suspense } from 'react';
@@ -77,10 +78,10 @@ export default function App() {
               {/* old studio paths: the Animated Studio is paused (admins only), so they open the Creative Studio */}
               {['new', 'review', 'episodes', 'stories/*'].map((p) => <Route key={p} path={p} element={<Navigate to="/app/prompts" replace />} />)}
               <Route path="characters" element={<CharactersPage />} />
-              <Route path="clips" element={<ClipsPage />} />
-              <Route path="clips/new" element={<ClipNewPage />} />
-              <Route path="clips/:projectId" element={<ClipProjectPage />} />
-              <Route path="clips/:projectId/:clipId" element={<ClipEditorPage />} />
+              <Route path="clips" element={<AdminOnly><ClipsPage /></AdminOnly>} />
+              <Route path="clips/new" element={<AdminOnly><ClipNewPage /></AdminOnly>} />
+              <Route path="clips/:projectId" element={<AdminOnly><ClipProjectPage /></AdminOnly>} />
+              <Route path="clips/:projectId/:clipId" element={<AdminOnly><ClipEditorPage /></AdminOnly>} />
               <Route path="prompts" element={<PromptStudioPage />} />
               <Route path="prompts/:projectId" element={<PromptStudioPage />} />
               <Route path="library" element={<SubscriberGate><LibraryPage /></SubscriberGate>} />

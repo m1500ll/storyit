@@ -11,6 +11,7 @@ import { posterSrc } from '@/data/showcase';
 
 export default function DashboardPage() {
   const { data: profile } = useProfile();
+  const isAdmin = !!(profile as { is_admin?: boolean } | null)?.is_admin;
   const navigate = useNavigate();
 
   return (
@@ -30,6 +31,8 @@ export default function DashboardPage() {
           <ArrowRight className="h-4 w-4 shrink-0 text-coral-300" aria-hidden />
         </button>
       )}
+      {/* AI clipping: the owner only (Storyit focuses on AI fruit videos since Dec 2026) */}
+      {isAdmin && (
       <section aria-labelledby="dash-clips" className="relative mb-8 overflow-hidden rounded-2xl border border-fuchsia-400/30 bg-gradient-to-br from-violet-600/[0.16] via-ink-900/80 to-coral-500/[0.08] p-5 shadow-[0_0_60px_-28px_rgba(217,70,239,0.7)] md:p-7">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-fuchsia-500/20 blur-3xl" />
         <div className="relative grid items-center gap-6 lg:grid-cols-[1fr_1.1fr]">
@@ -45,6 +48,7 @@ export default function DashboardPage() {
           <ClipVisual compact />
         </div>
       </section>
+      )}
       <PromptStudioHero />
       <CommunityCard />
       <Card className="mb-8 overflow-hidden border-coral-400/30 bg-gradient-to-r from-coral-500/[0.08] via-violet-500/[0.06] to-transparent">

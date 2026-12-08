@@ -18,7 +18,6 @@ const tabs = [
 /** Everything the desktop sidebar offers, so no page is unreachable on a phone. */
 const sections = [
   { title: 'Créer', items: [
-    { to: '/app/clips', label: 'Découper une vidéo', icon: Scissors, badge: 'Nouveau' },
     { to: '/app/prompts', label: 'Creative Studio', icon: Wand2, badge: 'Vidéo IA' },
     { to: '/app/characters', label: 'Personnages', icon: UsersRound },
     { to: '/app/translate', label: 'Traduire une vidéo', icon: Languages, badge: 'Nouveau' },
@@ -44,7 +43,7 @@ export function MobileNav() {
   const beta = useBetaAccess();
   const { data: profile } = useProfile();
   const menu = (profile as { is_admin?: boolean } | null)?.is_admin
-    ? [...sections, { title: 'Admin', items: [{ to: '/app/admin', label: 'Tableau de bord', icon: BarChart3 }, { to: '/app/studio', label: 'Animated Studio (caché)', icon: Clapperboard }, { to: '/app/partners', label: 'Partenaires', icon: Handshake }, { to: '/app/trends', label: 'Tendances', icon: TrendingUp }] }]
+    ? [...sections, { title: 'Admin', items: [{ to: '/app/clips', label: 'Découper une vidéo (caché)', icon: Scissors }, { to: '/app/admin', label: 'Tableau de bord', icon: BarChart3 }, { to: '/app/studio', label: 'Animated Studio (caché)', icon: Clapperboard }, { to: '/app/partners', label: 'Partenaires', icon: Handshake }, { to: '/app/trends', label: 'Tendances', icon: TrendingUp }] }]
     : sections;
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();

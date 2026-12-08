@@ -111,7 +111,7 @@ function VideoTrialSheet({ trial, need, returnTo, onClose, onMore }: { trial: bo
             <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />Ensuite Creator à {creator?.price ?? 29} $/mois ({formatCredits(creator?.credits ?? 50000)} crédits), seulement si tu continues</li>
           </> : <>
             <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />{creator?.price ?? 29} $/mois, sans engagement, résiliable en 1 clic</li>
-            <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />Clipping IA, traduction et Creative Studio inclus</li>
+            <li className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />Creative Studio inclus : histoire, personnages, voix et montage</li>
           </>}
         </ul>
         <Button size="lg" className="relative mt-6 w-full" loading={pending} onClick={() => void start()}>
