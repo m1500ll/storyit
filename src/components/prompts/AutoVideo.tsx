@@ -8,6 +8,7 @@ import { promptVideos, type PromptVideo, type VideoQuality } from '@/services/pr
 import { lengthLabel, lengthOf, projectSeconds, VIDEO_PRICES, videoBlocker, videoCost, type VideoLength } from '@shared/promptVideo.ts';
 import { promptStudio } from '@/services/promptStudio';
 import { LengthPicker } from './LengthPicker';
+import { SceneClips } from './SceneClips';
 import { StoryTrailer, type TrailerLine } from './StoryTrailer';
 import { characters } from '@/services/characters';
 import { useLiveQuery } from '@/hooks/useStore';
@@ -118,7 +119,7 @@ export function AutoVideo({ projectId, data }: { projectId: string; data: unknow
       ) : (
         <>
           {last?.status === 'done' && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-[180px_1fr] sm:items-start">
+            <div className="mt-4 grid gap-4 sm:grid-cols-[220px_1fr] sm:items-start">
               {url ? <video src={url} controls playsInline className="aspect-[9/16] w-full max-w-[220px] rounded-xl bg-black" /> : <div className="aspect-[9/16] w-full max-w-[220px] animate-pulse rounded-xl bg-line/10" />}
               <div>
                 <p className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-300"><Check className="h-4 w-4" aria-hidden /> Votre vidéo est prête</p>
@@ -127,6 +128,7 @@ export function AutoVideo({ projectId, data }: { projectId: string; data: unknow
                   <Button onClick={() => void download()}><Download className="h-4 w-4" /> Télécharger</Button>
                   <Link to="/app/library" className="touch-hit inline-flex h-10 items-center rounded-xl px-3 text-sm text-violet-300 hover:bg-line/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">Ouvrir la bibliothèque</Link>
                 </div>
+                <SceneClips videoId={last.id} />
               </div>
             </div>
           )}

@@ -11,7 +11,10 @@ export interface PromptVideo {
   id: string; project_id: string | null; title: string | null; quality: VideoQuality; seconds: number; status: PromptVideoStatus;
   step: string | null; progress: number; error: string | null; video_path: string | null; asset_id: string | null;
   credits_charged: number; created_at: string; finished_at: string | null;
+  /** each animated scene kept next to the finished video (videos made from Dec 2026) */
+  clip_paths?: string[] | null;
 }
+export interface PromptVideoClip { scene: number; seconds: number | null; url: string | null; download: string | null }
 
 const DEMO = 'La génération vidéo a besoin du serveur Storyit (mode démo).';
 
@@ -40,6 +43,11 @@ export const promptVideos = {
   },
   async url(id: string, download?: string): Promise<string | null> {
     return (await call<{ url: string | null }>({ action: 'url', id, download })).url;
+  },
+  /** links to watch and download each scene of a finished video (empty for older videos) */
+  async clips(id: string): Promise<PromptVideoClip[]> {
+    if (!supabase) return [];
+    return (await call<{ clips: PromptVideoClip[] }>({ action: 'clips', id })).clips;
   },
   /** live progress (Realtime on the caller's rows); returns an unsubscribe function */
   watch(onChange: () => void): () => void {

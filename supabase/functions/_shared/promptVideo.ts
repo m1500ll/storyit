@@ -3,6 +3,7 @@
  * `prompt-videos` Edge Function and the tests (the browser mirrors the prices in src/services/credits.ts).
  */
 import { castOf, coverPrompt, grokPrompt, imagePrompt, sheetPrompt, type VideoLength } from './promptStudio.ts';
+export { CLIP_SECONDS, isValidScenes, MAX_SCENES, MIN_SCENES, SCENE_PRESETS, type ClipSeconds } from './promptStudio.ts';
 export { DEFAULT_VIDEO_LENGTH, isVideoLength, LENGTH_RANGE, lengthLabel, VIDEO_LENGTHS, type VideoLength } from './promptStudio.ts';
 
 export type VideoQuality = 'eco' | 'standard' | 'premium';

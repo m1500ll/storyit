@@ -8,7 +8,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { isSubtitleStyle, musicById, normalizeSubtitleOptions, VIDEO_PRICES, watermarkSaving } from '../_shared/promptVideo.ts';
 import { isUniverse, UNIVERSES, LIBRARY, libraryCast, MAX_CAST, type CastChar } from '../_shared/characters.ts';
-import { applyCast, castOf, DEFAULT_VIDEO_LENGTH, FIX_PROBLEMS, FIX_SCHEMA, isVideoLength, MASTER_PROMPT, PHASES, STYLES, buildFixPrompt, buildPhasePrompt, buildReviewPrompt, normalizePhase, paceProblems, senseProblems, styleOf, type PhaseKey } from '../_shared/promptStudio.ts';
+import { applyCast, applyScenes, castOf, DEFAULT_VIDEO_LENGTH, FIX_PROBLEMS, FIX_SCHEMA, isValidScenes, isVideoLength, MASTER_PROMPT, PHASES, STYLES, buildFixPrompt, buildPhasePrompt, buildReviewPrompt, normalizePhase, paceProblems, senseProblems, styleOf, type PhaseKey } from '../_shared/promptStudio.ts';
 import { classifyGeminiError, GeminiError, KEY_MESSAGES, keyHint, looksLikeGeminiKey } from '../_shared/geminiKey.ts';
 import { decrypt, encrypt } from '../_shared/social.ts';
 import { backups, backupText, openaiModels } from '../_shared/backupLlm.ts';
@@ -120,7 +120,7 @@ Deno.serve(async (req) => {
   const user = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-  let body: { action?: string; project_id?: string; phase?: PhaseKey; idea?: string; choice?: number; feedback?: string; key?: string; scene?: number; style?: string; story?: string; part?: number; previous_end?: string; problem?: string; note?: string; length?: number; cast?: unknown; universe?: string;
+  let body: { action?: string; project_id?: string; phase?: PhaseKey; idea?: string; choice?: number; feedback?: string; key?: string; scene?: number; style?: string; story?: string; part?: number; previous_end?: string; problem?: string; note?: string; length?: number; scenes?: unknown; cast?: unknown; universe?: string;
     auto?: { subtitles?: string; subtitle_opts?: unknown; music?: string | null; watermark?: boolean }; internal_uid?: string; attempt?: number };
   try { body = await req.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
   const action = body.action ?? 'phase';
@@ -240,7 +240,7 @@ Deno.serve(async (req) => {
       const fixed: any = await generateText(Deno.env.get('GEMINI_API_KEY') ?? '', buildReviewPrompt(d.script), PHASES.script.schema, true, (r) => normalizePhase('script', r), Date.now() + REQUEST_BUDGET, true);
       const before = paceProblems(d.script).length + senseProblems(d.script).length;
       if (paceProblems(fixed).length + senseProblems(fixed).length <= before) {
-        d.script = applyCast('script', fixed, d);
+        d.script = applyCast('script', applyScenes(fixed, d.scenes, d.length), d);
         delete d.videos; // the Grok prompts follow the dialogue timings: they are written again
       }
       d.script_reviewed = true;
@@ -338,6 +338,7 @@ Deno.serve(async (req) => {
     data.part = Math.max(1, Math.min(20, Number(body.part) || 1));
     data.previous_end = String(body.previous_end ?? '').trim().slice(0, 1500);
     data.length = isVideoLength(body.length) ? body.length : DEFAULT_VIDEO_LENGTH; // 30, 45 (default) or 60 s
+    if (isValidScenes(body.scenes, data.length)) data.scenes = body.scenes; // the customer's own cut (wizard: number and length of the scenes)
     if (isUniverse(body.universe)) data.universe = body.universe; // the visual universe of the wizard (replaces the head styles)
     data.cast_chars = await castSnapshot(body.cast); // the characters picked (theirs or the library's, 0 to 5), frozen for the series
     if (autoVideo) { // the wizard: everything runs by itself up to the finished video
@@ -346,7 +347,10 @@ Deno.serve(async (req) => {
     }
   }
   // a new length on an existing project: the story and the script are written again for it
-  if (project && isVideoLength(body.length) && (phase === 'concepts' || phase === 'script')) data.length = body.length;
+  if (project && isVideoLength(body.length) && (phase === 'concepts' || phase === 'script')) {
+    data.length = body.length;
+    if (!isValidScenes(data.scenes, data.length)) delete data.scenes; // the scenes picked were for the old length
+  }
   if (phase === 'script' && typeof body.choice === 'number') {
     if (!data.concepts?.[body.choice]) return json({ error: 'Choisissez une histoire' }, 400);
     data.chosen = body.choice;
@@ -393,6 +397,7 @@ Deno.serve(async (req) => {
         } catch (e) { console.error('script review', e instanceof Error ? e.message : e); } // the browser asks for the review next
       }
       data.script_reviewed = reviewed;
+      raw = applyScenes(raw, data.scenes, data.length);
     }
     data[PHASES[phase].key] = applyCast(phase, raw, data); // already normalized and checked by `valid`; library characters keep their exact look
     for (const later of PHASES[phase].invalidates) delete data[later];

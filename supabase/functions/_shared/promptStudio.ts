@@ -283,7 +283,41 @@ export const LENGTH_RANGE: Record<VideoLength, [number, number]> = { 30: [28, 34
 /** the length a project's script is written for (projects made before the choice existed were a minute) */
 export const projectLength = (ctx: Record<string, any>): VideoLength => (isVideoLength(ctx?.length) ? ctx.length : ctx?.script ? 60 : DEFAULT_VIDEO_LENGTH);
 export const lengthLabel = (n: VideoLength) => (n === 60 ? '1 min' : `${n} s`);
-const lengthRule = (n: VideoLength) => {
+/** a clip lasts 6, 10 or 15 s (what Grok animates); a video has 2 to 9 of them */
+export const CLIP_SECONDS = [6, 10, 15] as const;
+export type ClipSeconds = (typeof CLIP_SECONDS)[number];
+export const MIN_SCENES = 2;
+export const MAX_SCENES = 9;
+/** the customer's own cut (wizard, "Je choisis mes scènes"): valid when every scene is 6/10/15 s and the total fits the length */
+export function isValidScenes(s: unknown, n: VideoLength): s is ClipSeconds[] {
+  if (!Array.isArray(s) || s.length < MIN_SCENES || s.length > MAX_SCENES) return false;
+  if (!s.every((x) => (CLIP_SECONDS as readonly number[]).includes(x))) return false;
+  const total = s.reduce((a: number, b: number) => a + b, 0);
+  return total >= LENGTH_RANGE[n][0] && total <= LENGTH_RANGE[n][1];
+}
+/** ready-made cuts of each length: many short scenes (fast), balanced, or long scenes */
+export const SCENE_PRESETS: Record<VideoLength, { id: string; label: string; hint: string; scenes: ClipSeconds[] }[]> = {
+  30: [
+    { id: 'rythme', label: 'Rythmé', hint: 'Beaucoup de scènes courtes', scenes: [6, 6, 6, 6, 6] },
+    { id: 'equilibre', label: 'Équilibré', hint: 'Le bon mélange', scenes: [10, 10, 10] },
+    { id: 'long', label: 'Plans longs', hint: 'Peu de scènes, plus de dialogue', scenes: [15, 15] },
+  ],
+  45: [
+    { id: 'rythme', label: 'Rythmé', hint: 'Beaucoup de scènes courtes', scenes: [6, 6, 6, 6, 6, 6, 10] },
+    { id: 'equilibre', label: 'Équilibré', hint: 'Le bon mélange', scenes: [10, 10, 10, 15] },
+    { id: 'long', label: 'Plans longs', hint: 'Peu de scènes, plus de dialogue', scenes: [15, 15, 15] },
+  ],
+  60: [
+    { id: 'rythme', label: 'Rythmé', hint: 'Beaucoup de scènes courtes', scenes: [6, 6, 6, 6, 6, 6, 10, 15] },
+    { id: 'equilibre', label: 'Équilibré', hint: 'Le bon mélange', scenes: [10, 10, 10, 10, 10, 15] },
+    { id: 'long', label: 'Plans longs', hint: 'Peu de scènes, plus de dialogue', scenes: [15, 15, 15, 15, 6] },
+  ],
+};
+const lengthRule = (n: VideoLength, scenes?: unknown) => {
+  if (isValidScenes(scenes, n)) {
+    const total = scenes.reduce((a, b) => a + b, 0);
+    return `DÉCOUPAGE IMPOSÉ PAR L'UTILISATEUR : exactement ${scenes.length} clips, dans cet ordre : ${scenes.map((s, i) => `clip ${i + 1} = ${s} s`).join(', ')} (total ${total} s). Ne change ni le nombre de clips ni leurs durées ; adapte le PLAN MINUTÉ à ce découpage.`;
+  }
   const [lo, hi] = LENGTH_RANGE[n];
   const plan = n === 30 ? '2 ou 3 clips (ex. 6 + 10 + 15)' : n === 45 ? '4 ou 5 clips (ex. 6 + 10 + 15 + 15)' : '5 ou 6 clips (ex. 6 + 10 + 15 + 15 + 15), toujours plus de 60 s';
   return `DURÉE IMPOSÉE : ${lo} à ${hi} s au total, soit ${plan}. Additionne et vérifie.`;
@@ -310,7 +344,7 @@ export function buildPhasePrompt(phase: PhaseKey, ctx: Record<string, any>): str
       return `${style}\nPropose 3 histoires de mini-drama très différentes (3 moteurs émotionnels différents parmi LES IDÉES QUI CARTONNENT, toutes FAISABLES PAR L'IA : 2 personnages par scène, actions simples), pensées pour une vidéo de ${lengthLabel(projectLength(ctx))} (${LENGTH_RANGE[projectLength(ctx)].join(' à ')} s), avec un enjeu qui accroche les jeunes, un méchant, 2 à 4 lieux et un cliffhanger possible.${veille}${ctx.story ? `\nPiste de l'utilisateur : ${ctx.story}` : ''}${tweak}`;
     }
     case 'script':
-      return `${style}${part}\n${story}\nLivre : le PITCH (titre, phrase paradoxe, synopsis, 3 à 5 personnages avec prénom phonétique, tête, visage, mains et cou, tenue signature, accessoire, voix), les lieux, les 5 hooks avec 5 mécaniques, le hook retenu (image + pourquoi), 2 hooks de rechange, le DÉCOUPAGE en clips de 6, 10 ou 15 s (${lengthRule(projectLength(ctx))} Clip 1 = le hook retenu) avec pour chaque clip : lieu, personnages visibles, résumé, question ouverte, ce qui est nouveau, mini-hook et répliques qui remplissent tout le clip. BUDGET DE MOTS (compte-les, tous les mots de toutes les répliques du clip) : clip de 6 s = 17 à 21 mots en 2 répliques, 10 s = 29 à 35 mots en 3 répliques, 15 s = 44 à 52 mots en 4-5 répliques ; 5 mots minimum par réplique. LE SENS AVANT TOUT : chaque réplique est une phrase complète, avec un vrai verbe, qu'un ado dirait vraiment, et qui répond à la précédente ; jamais de mots de remplissage pour faire le compte, jamais de phrase coupée. Relis chaque clip à voix haute dans ta tête avant de répondre. Les minutages sont recalculés par le code, l'ENGAGEMENT (leviers, références placées, réplique culte, commentaire visé, notes) et le cliffhanger. Vérifie tes calculs avant de répondre.\nMÉTHODE DE LA SALLE DES SCÉNARISTES (dans ta réflexion, pas dans la réponse) : 1) choisis le moteur émotionnel ; 2) écris 10 hooks avec 10 formules différentes de la BIBLIOTHÈQUE et note-les /10 (arrêt du scroll, clarté, enjeu), garde le meilleur ; 3) pose le PLAN MINUTÉ de la durée demandée ; 4) écris le découpage ; 5) relis-le comme un critique exigeant (hook, tension qui monte, retournement préparé et surprenant, réplique culte, fin coupée au pic, chaque personnage a sa façon de parler) et réécris tout passage en dessous de 8/10. Ne livre que la version finale.${tweak}`;
+      return `${style}${part}\n${story}\nLivre : le PITCH (titre, phrase paradoxe, synopsis, 3 à 5 personnages avec prénom phonétique, tête, visage, mains et cou, tenue signature, accessoire, voix), les lieux, les 5 hooks avec 5 mécaniques, le hook retenu (image + pourquoi), 2 hooks de rechange, le DÉCOUPAGE en clips de 6, 10 ou 15 s (${lengthRule(projectLength(ctx), ctx.scenes)} Clip 1 = le hook retenu) avec pour chaque clip : lieu, personnages visibles, résumé, question ouverte, ce qui est nouveau, mini-hook et répliques qui remplissent tout le clip. BUDGET DE MOTS (compte-les, tous les mots de toutes les répliques du clip) : clip de 6 s = 17 à 21 mots en 2 répliques, 10 s = 29 à 35 mots en 3 répliques, 15 s = 44 à 52 mots en 4-5 répliques ; 5 mots minimum par réplique. LE SENS AVANT TOUT : chaque réplique est une phrase complète, avec un vrai verbe, qu'un ado dirait vraiment, et qui répond à la précédente ; jamais de mots de remplissage pour faire le compte, jamais de phrase coupée. Relis chaque clip à voix haute dans ta tête avant de répondre. Les minutages sont recalculés par le code, l'ENGAGEMENT (leviers, références placées, réplique culte, commentaire visé, notes) et le cliffhanger. Vérifie tes calculs avant de répondre.\nMÉTHODE DE LA SALLE DES SCÉNARISTES (dans ta réflexion, pas dans la réponse) : 1) choisis le moteur émotionnel ; 2) écris 10 hooks avec 10 formules différentes de la BIBLIOTHÈQUE et note-les /10 (arrêt du scroll, clarté, enjeu), garde le meilleur ; 3) pose le PLAN MINUTÉ de la durée demandée ; 4) écris le découpage ; 5) relis-le comme un critique exigeant (hook, tension qui monte, retournement préparé et surprenant, réplique culte, fin coupée au pic, chaque personnage a sa façon de parler) et réécris tout passage en dessous de 8/10. Ne livre que la version finale.${tweak}`;
     case 'images':
       return `${style}\nPitch et découpage validés : ${JSON.stringify(ctx.script)}\nLivre la PLANCHE (pour chaque personnage, une description complète en anglais : tête + visage + couleur des mains et du cou + tenue complète + accessoire ; elle sera recopiée mot pour mot) puis, pour CHAQUE clip dans l'ordre, l'image de départ : décor en une phrase riche, pour chaque personnage visible son action en cours (jamais une pose), son émotion et sa position, et les raccords du clip d'avant. Tous les personnages qui parlent dans le clip doivent être sur l'image.${tweak}`;
     case 'videos':
@@ -359,6 +393,13 @@ export function retime(seconds: number, ls: Line[]): Line[] {
     t = end + gap;
     return { ...l, start, end };
   });
+}
+
+/** the customer's cut wins: when the script has as many clips as scenes picked, each clip takes its exact length
+ *  (the lines are timed again for it). A script with another count is kept as written (it still fits the length). */
+export function applyScenes<T extends { clips?: { seconds: number; lines: Line[] }[] }>(script: T, scenes: unknown, n: VideoLength): T {
+  if (!isValidScenes(scenes, n) || script?.clips?.length !== scenes.length) return script;
+  return { ...script, clips: script.clips.map((c, i) => (c.seconds === scenes[i] ? c : { ...c, seconds: scenes[i]!, lines: retime(scenes[i]!, c.lines) })) };
 }
 
 export function normalizePhase(phase: PhaseKey, raw: any): any {

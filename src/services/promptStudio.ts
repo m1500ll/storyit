@@ -110,7 +110,7 @@ export const promptStudio = {
   async storyIdea(universe: string, cast: string[]): Promise<string> {
     return (await callOnce<{ idea: string }>({ action: 'story_idea', universe, cast })).idea;
   },
-  async generate(input: { phase: PhaseKey; project_id?: string; idea?: string; choice?: number; feedback?: string; style?: StyleKey; story?: string; part?: number; previous_end?: string; length?: 30 | 45 | 60; cast?: string[]; universe?: string; auto?: { subtitles: string; subtitle_opts?: unknown; music: string | null; watermark?: boolean } }): Promise<PromptProject> {
+  async generate(input: { phase: PhaseKey; project_id?: string; idea?: string; choice?: number; feedback?: string; style?: StyleKey; story?: string; part?: number; previous_end?: string; length?: 30 | 45 | 60; scenes?: number[]; cast?: string[]; universe?: string; auto?: { subtitles: string; subtitle_opts?: unknown; music: string | null; watermark?: boolean } }): Promise<PromptProject> {
     const since = Date.now();
     try {
       const { project } = await call<{ project: PromptProject }>({ action: 'phase', ...input });

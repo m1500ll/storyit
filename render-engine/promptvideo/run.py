@@ -556,13 +556,22 @@ def produce(job):
         step("library", 96)
         aid = str(uuid.uuid4()); path = f"{uid}/{aid}.mp4"; data = open(out, "rb").read()
         upload("library", path, data, "video/mp4")
+        # every animated clip on its own (no subtitles, no music): the customer can watch, download and re-edit each scene
+        clip_paths = []
+        for i in range(n):
+            try:
+                cp = f"{uid}/{aid}-clips/scene{i + 1}.mp4"
+                upload("library", cp, open(files[i], "rb").read(), "video/mp4")
+                clip_paths.append(cp)
+            except Exception as e:  # a bonus: never fail the finished video for it
+                log(jid, f"clip {i + 1} not kept", e); clip_paths = []; break
         sb("POST", "/rest/v1/media_assets", {"id": aid, "user_id": uid, "title": (plan.get("title") or "Vidéo Creative Studio")[:200],
                                              "notes": "Créée avec le Creative Studio Storyit", "tags": ["prompt-studio", plan["quality"]],
                                              "storage_path": path, "mime": "video/mp4", "size_bytes": len(data),
                                              "duration_seconds": round(duration(out), 2), "width": W, "height": H, "status": "available"},
            prefer="return=minimal")
         setjob(jid, status="done", step="done", progress=100, video_path=path, asset_id=aid,
-               cover_path=f"{base}/cover.png" if cover else None, finished_at=now())
+               cover_path=f"{base}/cover.png" if cover else None, clip_paths=clip_paths or None, finished_at=now())
         log(jid, f"done in {(time.time() - t0) / 60:.1f} min")
         # the video is in the library: its frames and clips (and their cache copies, only useful for a relaunch after a
         # failure) are no longer needed. The character sheet stays cached: the next video of the same cast reuses it.

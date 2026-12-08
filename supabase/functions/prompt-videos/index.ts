@@ -3,6 +3,7 @@
 // - create { project_id, quality }: charges the tier's price (credits per minute of clips), freezes the prompts and
 //   queues the job for the render worker (render-engine/promptvideo/run.py), which refunds the credits if it fails
 // - url { id, download? }: short-lived link to the finished video
+// - clips { id }: short-lived links (watch + download) to each animated scene of a finished video, in order
 // - worker_keys: the image (OpenAI) and video (xAI) keys for the render worker only (Bearer RENDER_WORKER_TOKEN), so
 //   these keys live in one place (Edge Function secrets)
 // Secrets: OPENAI_API_KEY, XAI_API_KEY, RENDER_WORKER_URL (…/wake; the worker is woken on …/wake-prompt), RENDER_WORKER_TOKEN.
@@ -21,7 +22,7 @@ function same(a: string, b: string) {
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-const COLS = 'id,project_id,title,quality,seconds,status,step,progress,error,video_path,cover_path,asset_id,credits_charged,created_at,finished_at';
+const COLS = 'id,project_id,title,quality,seconds,status,step,progress,error,video_path,cover_path,asset_id,credits_charged,created_at,finished_at,clip_paths';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
@@ -118,6 +119,20 @@ Deno.serve(async (req) => {
     if (!job.video_path) return json({ error: "La vidéo n'est pas encore prête." }, 409);
     const { data } = await admin.storage.from('library').createSignedUrl(job.video_path, 3600, body.download ? { download: body.download } : undefined);
     return json({ url: data?.signedUrl ?? null });
+  }
+
+  if (body.action === 'clips') {
+    const { data: job } = await admin.from('prompt_videos').select('clip_paths, plan').eq('id', body.id ?? '').eq('user_id', uid).maybeSingle();
+    if (!job) return json({ error: 'Vidéo introuvable.' }, 404);
+    const paths: string[] = job.clip_paths ?? [];
+    if (!paths.length) return json({ clips: [] });
+    const lib = admin.storage.from('library');
+    const [{ data: view }, dl] = await Promise.all([
+      lib.createSignedUrls(paths, 3600),
+      Promise.all(paths.map((p, i) => lib.createSignedUrl(p, 3600, { download: `scene-${i + 1}.mp4` }))),
+    ]);
+    const secs: number[] = (job.plan?.clips ?? []).map((c: { seconds?: number }) => Number(c?.seconds) || 0);
+    return json({ clips: paths.map((p, i) => ({ scene: i + 1, seconds: secs[i] ?? null, url: view?.[i]?.signedUrl ?? null, download: dl[i]?.data?.signedUrl ?? null })) });
   }
 
   return json({ error: 'Action inconnue' }, 400);

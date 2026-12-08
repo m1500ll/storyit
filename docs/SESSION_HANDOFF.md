@@ -285,3 +285,13 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 - Events: PageView (each route), CompleteRegistration (account < 1 day, once per browser), InitiateCheckout (billingService.checkout before redirect, product + $ value), back with `?checkout=success` → StartTrial (trial) or Subscribe+Purchase (plan) or Purchase (pack).
 - Pixel ID: `META_PIXEL_ID` (VITE_META_PIXEL_ID or the constant). Empty = nothing loads, no banner. Privacy page section 7 updated.
 - Later idea: Conversions API from whop-webhook (server-side Purchase with real amounts) once ads run.
+
+## Scenes picked by the customer + every clip kept (Dec 8 2026)
+- Wizard step « Durée »: « Découpage en scènes » (`ScenePicker.tsx`): Automatique (default) or « Je choisis mes scènes »
+  (2 to 9 scenes of 6/10/15 s, total within `LENGTH_RANGE`, presets Rythmé / Équilibré / Plans longs in `SCENE_PRESETS`).
+  Sent as `scenes` to `prompts` (phase script) → `data.scenes`; the script prompt imposes the cut (`lengthRule`), and
+  `applyScenes` forces each clip's exact length when the count matches. Dropped when the length changes.
+- The worker keeps each animated clip (no subtitles/music) in `library/{uid}/{asset}-clips/sceneN.mp4`, paths in
+  `prompt_videos.clip_paths` (migration 0068, applied). `prompt-videos` action `clips` → watch + download links;
+  `SceneClips.tsx` shows them next to the finished video (videos made before: nothing shown).
+- Not done: deleting a library video does not delete its scene clips.

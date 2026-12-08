@@ -6,6 +6,7 @@ import { usePaywall } from '@/components/billing/Paywall';
 import { CastPicker } from '@/components/characters/CastPicker';
 import { UniverseGrid, universeScene } from '@/components/characters/UniverseGrid';
 import { SubtitlePicker } from './SubtitleLook';
+import { ScenePicker, scenesLabel } from './ScenePicker';
 import { WizardPreview } from './WizardPreview';
 import { characters } from '@/services/characters';
 import { uploadMusic } from '@/services/music';
@@ -16,8 +17,8 @@ import { formatCredits, PROMPT_PROJECT_COST } from '@/services/credits';
 import { promptStudio } from '@/services/promptStudio';
 import { useCredits } from '@/hooks/useStore';
 import { LIBRARY, librarySheet, UNIVERSES, type Universe } from '@shared/characters.ts';
-import { MUSIC_TRACKS, SUBTITLE_STYLES, VIDEO_PRICES, normalizeSubtitleOptions, presetOptions, watermarkSaving, type SubtitleOptions, type SubtitleStyle } from '@shared/promptVideo.ts';
-import { DEFAULT_VIDEO_LENGTH, lengthLabel, VIDEO_LENGTHS, type VideoLength } from '@shared/promptVideo.ts';
+import { MUSIC_TRACKS, SCENE_PRESETS, SUBTITLE_STYLES, VIDEO_PRICES, normalizeSubtitleOptions, presetOptions, watermarkSaving, type SubtitleOptions, type SubtitleStyle } from '@shared/promptVideo.ts';
+import { DEFAULT_VIDEO_LENGTH, isValidScenes, lengthLabel, VIDEO_LENGTHS, type VideoLength } from '@shared/promptVideo.ts';
 
 const STEPS = ['Univers', 'Personnages', 'Durée', 'Personnalise', 'Ton histoire'] as const;
 const LENGTH_HINT: Record<VideoLength, string> = { 30: 'Court et percutant', 45: 'Recommandé', 60: 'Rémunérée par TikTok' };
@@ -34,7 +35,7 @@ function Bars({ on }: { on: boolean }) {
 /** The wizard's choices, kept in this browser so nothing is lost when the customer leaves to pay (Stripe brings them
  *  back with ?checkout=success) or reloads. Cleared once the video is launched. */
 const DRAFT_KEY = 'storyit:video-draft';
-type Draft = { step: number; universe: Universe; cast: string[]; length: VideoLength; subtitles: SubtitleStyle; subOpts?: SubtitleOptions; music: string | null; story: string; watermark: boolean; at: number };
+type Draft = { step: number; universe: Universe; cast: string[]; length: VideoLength; scenes?: number[] | null; subtitles: SubtitleStyle; subOpts?: SubtitleOptions; music: string | null; story: string; watermark: boolean; at: number };
 function readDraft(): Draft | null {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Draft | null;
@@ -53,6 +54,8 @@ export function CreateWizard() {
   const [universe, setUniverse] = useState<Universe>(draft?.universe ?? 'fruits');
   const [cast, setCast] = useState<string[]>(draft?.cast ?? []);
   const [length, setLength] = useState<VideoLength>(draft?.length ?? DEFAULT_VIDEO_LENGTH);
+  // null = automatic cut; otherwise the length of each scene picked by the customer (6, 10 or 15 s)
+  const [scenes, setScenes] = useState<number[] | null>(draft?.scenes && isValidScenes(draft.scenes, draft.length) ? draft.scenes : null);
   const [subtitles, setSubtitlesRaw] = useState<SubtitleStyle>(SUBTITLE_STYLES.some((x) => x.id === draft?.subtitles) ? draft!.subtitles : 'karaoke');
   const [subOpts, setSubOpts] = useState<SubtitleOptions>(() => normalizeSubtitleOptions(draft?.subOpts, SUBTITLE_STYLES.some((x) => x.id === draft?.subtitles) ? draft!.subtitles : 'karaoke'));
   // a ready-made style resets the fine-tuning to its own look
@@ -69,8 +72,8 @@ export function CreateWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, universe, cast, length, subtitles, subOpts, music, story, watermark, at: Date.now() } satisfies Draft)); } catch { /* private mode */ }
-  }, [step, universe, cast, length, subtitles, subOpts, music, story, watermark]);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ step, universe, cast, length, scenes, subtitles, subOpts, music, story, watermark, at: Date.now() } satisfies Draft)); } catch { /* private mode */ }
+  }, [step, universe, cast, length, scenes, subtitles, subOpts, music, story, watermark]);
   const [busy, setBusy] = useState(false);
   const [ideaBusy, setIdeaBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,19 +91,22 @@ export function CreateWizard() {
   const audio = useRef<HTMLAudioElement | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const { balance, known } = useCredits();
+  // another length: a cut the customer made for the old one no longer adds up, so it starts from the balanced one
+  function changeLength(l: VideoLength) { setLength(l); setScenes((s) => (s === null || isValidScenes(s, l) ? s : [...SCENE_PRESETS[l][1]!.scenes])); }
   // a trial (3,500 credits) pays for one 30 s video, not 45 s: start on the longest length the balance covers
   const picked = useRef(!!draft);
   useEffect(() => {
     if (!known || picked.current) return;
     picked.current = true;
-    if (balance < total(DEFAULT_VIDEO_LENGTH)) setLength([...VIDEO_LENGTHS].reverse().find((l) => total(l) <= balance) ?? 30);
+    if (balance < total(DEFAULT_VIDEO_LENGTH)) changeLength([...VIDEO_LENGTHS].reverse().find((l) => total(l) <= balance) ?? 30);
   }, [known, balance]);
 
   useEffect(() => () => { audio.current?.pause(); }, []);
   useEffect(() => { if (step !== 3) { audio.current?.pause(); setPlaying(null); } }, [step]);
   const saving = watermark ? watermarkSaving(total(length)) : 0;
   const due = total(length) - saving;
-  const pick = (l: VideoLength) => { picked.current = true; setLength(l); };
+  const pick = (l: VideoLength) => { picked.current = true; changeLength(l); };
+  const scenesOk = scenes === null || isValidScenes(scenes, length);
   const go = (n: number) => { setStep(n); setError(null); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   const preview = (id: string) => {
@@ -128,7 +134,7 @@ export function CreateWizard() {
     if (known && balance < due) { askToPay(); return; }
     setBusy(true); setError(null);
     try {
-      const p = await promptStudio.generate({ phase: 'script', story, universe, cast, length, auto: { subtitles, subtitle_opts: subOpts, music, watermark } });
+      const p = await promptStudio.generate({ phase: 'script', story, universe, cast, length, ...(scenes ? { scenes } : {}), auto: { subtitles, subtitle_opts: subOpts, music, watermark } });
       try { localStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ }
       toast('C’est parti : votre vidéo se crée toute seule.');
       navigate(`/app/prompts/${p.id}`);
@@ -201,6 +207,7 @@ export function CreateWizard() {
                 </button>
               ))}
             </div>
+            <ScenePicker length={length} value={scenes} onChange={setScenes} />
           </section>
         )}
 
@@ -289,6 +296,7 @@ export function CreateWizard() {
             <dl className="surface mt-5 space-y-2 p-4 text-sm">
               <div className="flex justify-between gap-3"><dt className="text-zinc-400">Histoire, dialogues et scènes</dt><dd className="text-emerald-300">Offert</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-zinc-400">Vidéo finie · {lengthLabel(length)} · {UNIVERSES[universe].label}</dt><dd className="tabular-nums text-zinc-100">{formatCredits(VIDEO_PRICES.eco[length])}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-zinc-400">Scènes · {scenes ? `${scenes.length} scènes (${scenesLabel(scenes)})` : 'découpage automatique'}</dt><dd className="text-emerald-300">Inclus</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-zinc-400">Sous-titres · {SUBTITLE_STYLES.find((x) => x.id === subtitles)?.label}</dt><dd className="text-emerald-300">Inclus</dd></div>
               <div className="flex justify-between gap-3"><dt className="text-zinc-400">Musique · {upload && music === upload.value ? upload.name : MUSIC_TRACKS.find((x) => x.id === music)?.title ?? 'aucune'}</dt><dd className="text-emerald-300">Inclus</dd></div>
               {saving > 0 && <div className="flex justify-between gap-3"><dt className="text-zinc-400">Logo Storyit sur la vidéo</dt><dd className="tabular-nums text-emerald-300">−{formatCredits(saving)}</dd></div>}
@@ -310,7 +318,7 @@ export function CreateWizard() {
       <div className="mt-6 flex items-center justify-between gap-3">
         {step > 0 ? <Button variant="secondary" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" /> Retour</Button> : <span />}
         {step < 4
-          ? <Button disabled={step === 3 && !!upload && music === upload.value && !rights} onClick={() => go(step + 1)}>Suivant <ArrowRight className="h-4 w-4" /></Button>
+          ? <Button disabled={(step === 2 && !scenesOk) || (step === 3 && !!upload && music === upload.value && !rights)} onClick={() => go(step + 1)}>Suivant <ArrowRight className="h-4 w-4" /></Button>
           : <Button disabled={!promptStudio.available || !story.trim()} onClick={() => void generate()}><Sparkles className="h-4 w-4" /> Générer · {formatCredits(due)} crédits</Button>}
       </div>
       {step === 4 && known && balance < due && (
