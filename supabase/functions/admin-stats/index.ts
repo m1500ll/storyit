@@ -307,6 +307,7 @@ Deno.serve(async (req) => {
   }).sort((a, b) => Date.parse(b.signedUpAt) - Date.parse(a.signedUpAt));
 
   // free trials (Whop, $0 with a card): what became of each one, and what they would bring if they all paid
+  const trialRemoved = new Set((txRes.data ?? []).filter((t: any) => String(t.description ?? '').startsWith('Essai retiré')).map((t: any) => t.user_id));
   const trialGranted = new Set((txRes.data ?? []).filter((t: any) => t.type === 'subscription_grant' && String(t.description ?? '').startsWith('Essai gratuit')).map((t: any) => t.user_id));
   const paidOnMembership = new Map<string, number>();
   for (const p of whopPays) {
@@ -324,8 +325,9 @@ Deno.serve(async (req) => {
     const paidC = (paidOnMembership.get(m.id) ?? 0) || (uid ? (payList.get(uid) ?? []).filter((x) => x.at >= start).reduce((s, x) => s + x.amount, 0) : 0);
     const state = paidC > 0 || m.status === 'active' ? 'converted'
       : m.status === 'trialing' ? (m.cancel_at_period_end ? 'cancelled' : 'ongoing')
-      // a trial stopped before its end date was cut by Storyit (fraud, guard refusal): a customer who cancels keeps it to the end
-      : (p?.banned_at || !uid || !trialGranted.has(uid) || (m.canceled_at && Date.parse(m.canceled_at) < Date.parse(m.current_period_end) - 3_600_000)) ? 'blocked' : 'lost';
+      // blocked = refused or removed by Storyit (banned, never granted, credits taken back for abuse); a customer who
+      // cancels during the trial (Whop now ends it at once) is a lost trial, not fraud
+      : (p?.banned_at || !uid || !trialGranted.has(uid) || trialRemoved.has(uid)) ? 'blocked' : 'lost';
     trialList.push({ email: uid ? emailOf.get(uid) ?? '' : '', state, startedAt: start, whop: String(m.status), membership: String(m.id), uid: uid ?? null, endsAt: Date.parse(m.current_period_end) || null,
       priceCents: money(m.renewal_price), paidCents: paidC, used: uid ? spent.get(uid) ?? 0 : 0 });
   }
