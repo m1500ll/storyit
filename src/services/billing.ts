@@ -1,5 +1,14 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import type { ProductKey } from './credits';
+import { CREDIT_PACKS, PLANS, type ProductKey } from './credits';
+import { trackCheckoutStart } from '@/lib/metaPixel';
+
+/** price in $ of a product (Meta Ads reporting only) */
+function productValue(product: ProductKey): number {
+  const pack = CREDIT_PACKS.find((p) => p.id === product);
+  if (pack) return pack.price;
+  const plan = PLANS.find((p) => p.id === product.replace('_year', '')) as { price: number; yearly?: number } | undefined;
+  return product.endsWith('_year') ? plan?.yearly ?? 0 : plan?.price ?? 0;
+}
 
 async function call(body: Record<string, unknown>): Promise<string> {
   if (!isSupabaseConfigured) throw new Error('Le paiement a besoin du serveur Storyit (mode démo).');
@@ -39,7 +48,7 @@ export const billingService = {
   async checkout(product: ProductKey, opts: { trial?: boolean; returnTo?: string } = {}): Promise<{ upgraded: boolean; paid: boolean; paused?: boolean }> {
     if (PAYMENTS_PAUSED) { window.dispatchEvent(new Event(PAYMENTS_PAUSED_EVENT)); return { upgraded: false, paid: false, paused: true }; }
     const r = await callJson<{ url?: string; upgraded?: boolean; ok?: boolean; paid?: boolean; invoice_url?: string | null }>({ action: 'checkout', product, trial: opts.trial === true, ...(opts.returnTo ? { return_to: opts.returnTo } : {}) });
-    if (r.url) { window.location.assign(r.url); return { upgraded: false, paid: false }; }
+    if (r.url) { trackCheckoutStart(product, productValue(product), opts.trial === true); window.location.assign(r.url); return { upgraded: false, paid: false }; }
     // already on a plan: upgraded in place (only the price difference is billed), or the running trial was ended
     if (r.upgraded || r.ok) {
       if (!r.paid && r.invoice_url) { window.location.assign(r.invoice_url); return { upgraded: true, paid: false }; }

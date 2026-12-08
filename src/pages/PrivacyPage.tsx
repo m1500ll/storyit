@@ -120,7 +120,7 @@ export default function PrivacyPage() {
 
         <Section id="storage" title="7. Cookies & local storage">
           <p>We use only what is strictly necessary for the service to work: your browser stores a login session token (local storage) so you stay signed in. Our payment providers (Whop, Stripe) set their own cookies on their payment pages to prevent fraud.</p>
-          <p>We do not use advertising or cross-site tracking cookies. If we add analytics in the future, we will ask for your consent first where the law requires it.</p>
+          <p>Advertising measurement (Meta Pixel): only if you click “Accept” on the cookie banner, we load Meta’s pixel to measure our Facebook and Instagram ads (pages visited, account created, payment started or completed, with the plan and its price). Meta receives this together with its own cookies and may use it under its own privacy policy. If you refuse, nothing is loaded and the site works the same. Your choice is stored in your browser; clear your site data to be asked again.</p>
         </Section>
 
         <Section id="retention" title="8. How long we keep it">

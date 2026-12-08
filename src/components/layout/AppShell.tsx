@@ -8,6 +8,7 @@ import { WelcomeIntro } from '../onboarding/WelcomeIntro';
 import { PaymentsPausedNotice } from '../billing/PaymentsPaused';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { SignupTracker } from '../legal/AdsConsent';
 
 const TITLES: Record<string, string> = {
   '/app': 'Accueil', '/app/library': 'Bibliothèque vidéo', '/app/distribute': 'Diffuser', '/app/calendar': 'Calendrier', '/app/history': 'Historique',
@@ -33,6 +34,7 @@ export function AppShell() {
         <WizardNotifier />
         <WelcomeIntro />
         <PaymentsPausedNotice />
+        <SignupTracker />
       </div>
     </PaywallProvider>
   );

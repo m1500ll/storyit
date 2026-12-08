@@ -12,6 +12,7 @@ import { ToastProvider } from '@/components/ui';
 import { AuthProvider } from '@/lib/auth';
 import { ThemeProvider } from '@/lib/theme';
 import { SEO_PAGES } from '@/data/seoPages';
+import { AdsConsent } from '@/components/legal/AdsConsent';
 
 const AuthPage = lazy(() => import('@/pages/AuthPage'));
 const SeoPage = lazy(() => import('@/pages/SeoPage'));
@@ -99,6 +100,7 @@ export default function App() {
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <AdsConsent />
         </Suspense>
       </BrowserRouter>
       </ToastProvider>

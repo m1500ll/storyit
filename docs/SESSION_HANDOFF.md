@@ -279,3 +279,9 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 - UniverseGrid: picture framed at the images' real ratio (2:3 scenes, 3:4 characters), label below, no cropped heads.
 - Phase 2 DONE (same day, owner asked for the dashboard too): Style C is now the ONLY theme of the whole site. index.html + src/lib/theme.tsx always set `data-theme="light"` + class `theme-studio` on <html> (so portals/modals get it too); the light palette in index.css IS the studio palette; theme toggle removed (Topbar, Settings). Neon leftovers neutralised globally in index.css (violet→fuchsia gradients = flat ink, gradient text = cherry, blurred halos hidden, fuchsia text/border mapped). Sidebar active = white pill; buy-credits button = black pill; WelcomeIntro switched to light.
 - The old dark palette (`:root` block) is unused now; neon backdrop `.app-backdrop` hidden by the light rule.
+
+## Dec 8 2026: Meta Pixel (for Meta Ads)
+- `src/lib/metaPixel.ts` + `src/components/legal/AdsConsent.tsx` (banner in App, `SignupTracker` in AppShell). Pixel loads ONLY after "Accepter" (CNIL); choice in localStorage `storyit:ads-consent`.
+- Events: PageView (each route), CompleteRegistration (account < 1 day, once per browser), InitiateCheckout (billingService.checkout before redirect, product + $ value), back with `?checkout=success` → StartTrial (trial) or Subscribe+Purchase (plan) or Purchase (pack).
+- Pixel ID: `META_PIXEL_ID` (VITE_META_PIXEL_ID or the constant). Empty = nothing loads, no banner. Privacy page section 7 updated.
+- Later idea: Conversions API from whop-webhook (server-side Purchase with real amounts) once ads run.
