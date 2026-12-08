@@ -267,3 +267,6 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 - Verified a real QA video end to end with gpt-image-2 (done).
 - Weekly trend watch (Dec 8): added Modèle n°22 L'OUTSIDER QU'ON SOUS-ESTIME (1.2M ep. 1, never mock the difference) and, in L'ENGAGEMENT, end each part to trigger « la suite ?! » comments (next part posted as a reply: 120k–530k views per reply). No new big FR fruit account found.
 - Comeback email: 194 sent on Dec 8, then Resend daily quota reached; the rest goes in batches (`batch` param) — follow-up scheduled Dec 9.
+
+## 2026-12-08 — Ambassador programme
+- Public page /ambassadeur (src/pages/AmbassadorPage.tsx): sign-up form (first name, e-mail, TikTok, time, 18+) → affiliate function `apply` creates an affiliate kind 'ambassador', commission_rate 0.30 (first payment of each customer, 7-day click window, as record_affiliate_payment does) and returns the link + dashboard (/partner/<secret>); then the guide (3 scripts, rules: « collaboration commerciale », no earnings promise). Migration 0067 (kind, email, tiktok, availability; unique e-mail per ambassador). Owner's choice: say « 30 % sur chaque client que tu ramènes »; the rules state it is the first payment.

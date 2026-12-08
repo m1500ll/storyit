@@ -27,6 +27,7 @@ const AnimatedStudioPage = lazy(() => import('@/pages/AnimatedStudioPage'));
 const CharactersPage = lazy(() => import('@/pages/CharactersPage'));
 const TranslatePage = lazy(() => import('@/pages/TranslatePage'));
 const PartnerPage = lazy(() => import('@/pages/PartnerPage'));
+const AmbassadorPage = lazy(() => import('@/pages/AmbassadorPage'));
 const PartnersAdminPage = lazy(() => import('@/pages/PartnersAdminPage'));
 const AdminDashboardPage = lazy(() => import('@/pages/AdminDashboardPage'));
 const OutreachPage = lazy(() => import('@/pages/OutreachPage'));
@@ -65,6 +66,7 @@ export default function App() {
             <Route path="/pay" element={<RequireAuth><PayPage /></RequireAuth>} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/partner/:secret" element={<PartnerPage />} />
+            <Route path="/ambassadeur" element={<AmbassadorPage />} />
             <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>
               <Route index element={<DashboardPage />} />
               <Route path="accounts" element={<SocialPause><SubscriberGate><AccountsPage /></SubscriberGate></SocialPause>} />

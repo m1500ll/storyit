@@ -75,6 +75,30 @@ Deno.serve(async (req) => {
     return json({ ok: true });
   }
 
+  if (action === 'apply') { // public: the ambassador sign-up form (ads) → a partner link and a dashboard at once
+    const name = String(body.name ?? '').trim().slice(0, 60);
+    const email = String(body.email ?? '').trim().toLowerCase().slice(0, 120);
+    const tiktok = String(body.tiktok ?? '').trim().replace(/^.*tiktok\.com\/@/i, '').replace(/^@/, '').replace(/[/?].*$/, '').slice(0, 40);
+    const availability = ['15', '30', '60', '120'].includes(String(body.availability)) ? String(body.availability) : null;
+    if (name.length < 2) return json({ error: 'Indique ton prénom.' }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'Adresse e-mail invalide.' }, 400);
+    if (body.adult !== true) return json({ error: 'Le programme est réservé aux personnes de 18 ans et plus.' }, 400);
+    // a flood guard (the form is public)
+    const { count: recent } = await admin.from('affiliates').select('id', { count: 'exact', head: true }).eq('kind', 'ambassador').gte('created_at', new Date(Date.now() - 10 * 6e4).toISOString());
+    if ((recent ?? 0) > 40) return json({ error: 'Trop d’inscriptions en même temps. Réessaie dans quelques minutes.' }, 429);
+    const { data: existing } = await admin.from('affiliates').select('code, secret').eq('kind', 'ambassador').ilike('email', email).maybeSingle();
+    if (existing) return json({ code: existing.code, link: `${APP}/?via=${existing.code}`, dashboard: `${APP}/partner/${existing.secret}`, existing: true });
+    const base = ((tiktok || name).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'ambassadeur').slice(0, 18);
+    for (let i = 0; i < 6; i++) {
+      const code = i === 0 && base.length >= 3 ? base : `${base.slice(0, 15)}-${Math.floor(100 + Math.random() * 900)}`;
+      const { data, error } = await admin.from('affiliates').insert({ name, code, commission_rate: 0.3, kind: 'ambassador', email, tiktok: tiktok || null, availability, note: 'Ambassadeur (formulaire)' }).select('code, secret').single();
+      if (!error && data) return json({ code: data.code, link: `${APP}/?via=${data.code}`, dashboard: `${APP}/partner/${data.secret}` });
+      if (error && !/duplicate|unique/i.test(error.message)) return json({ error: 'L’inscription n’a pas pu se faire. Réessaie.' }, 500);
+      if (error && /email/i.test(error.message)) break;
+    }
+    return json({ error: 'L’inscription n’a pas pu se faire. Réessaie.' }, 500);
+  }
+
   if (action === 'stats') {
     const secret = String(body.secret ?? '');
     if (!/^[a-f0-9]{32,80}$/.test(secret)) return json({ error: 'Lien invalide.' }, 404);

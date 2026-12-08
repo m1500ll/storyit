@@ -25,6 +25,9 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
 export const affiliate = {
   click: (code: string, visitor: string) => call<{ ok: boolean }>({ action: 'click', code, visitor }),
   claim: (code: string, visitor: string) => call<{ result: string }>({ action: 'claim', code, visitor }),
+  /** the public ambassador sign-up (30 % on each customer's first payment) */
+  apply: (form: { name: string; email: string; tiktok: string; availability: string; adult: boolean }) =>
+    call<{ code: string; link: string; dashboard: string; existing?: boolean }>({ action: 'apply', ...form }),
   stats: (secret: string) => call<PartnerStats>({ action: 'stats', secret }),
   adminList: async () => (await call<{ partners: AdminPartner[] }>({ action: 'admin_list' })).partners,
   adminCreate: (name: string, code: string) => call<{ id: string }>({ action: 'admin_create', name, code }),
