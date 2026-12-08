@@ -11,7 +11,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { GRANTS, isTopupAmount, TOPUP, TRIAL } from '../_shared/stripe.ts';
 import { accountEnv, accountOf, newCustomersAccount, stripeOn, type StripeAccount } from '../_shared/stripeAccount.ts';
-import { whopCheckout, whopEnabled } from '../_shared/whop.ts';
+import { whopApi, whopCheckout, whopEnabled } from '../_shared/whop.ts';
 import { clientIp, clientUa, recordTrialClaim, TRIAL_REFUSED, trialRefusal } from '../_shared/trialGuard.ts';
 import { dodoCheckout, dodoEnabled, dodoPortal } from '../_shared/dodo.ts';
 import { paddleCheckout, paddleEnabled, paddlePortal, setting as integrationSetting } from '../_shared/paddle.ts';
@@ -88,6 +88,57 @@ Deno.serve(async (req) => {
       const { data: me } = await admin.from('profiles').select('plan').eq('id', user.id).single();
       await admin.from('cancel_feedback').insert({ user_id: user.id, plan: me?.plan ?? null, reason, outcome, details: typeof f.details === 'string' ? f.details.slice(0, 1000) : null });
       return json({ ok: true });
+    }
+    // "Résilier" after the survey: the subscription stops at the end of the period already paid, right here (customers
+    // used to be sent to Whop's page and many could not find the button, so they tried 4 to 8 times). The reason is
+    // stored and the owner gets an e-mail. Dodo / Paddle keep their own portal (`portal: true`).
+    if ((action as string) === 'cancel_plan') {
+      const f = body as unknown as { reason?: unknown; details?: unknown };
+      const REASONS = ['too_expensive', 'not_using', 'no_views', 'quality', 'bug', 'other'];
+      const reason = typeof f.reason === 'string' && REASONS.includes(f.reason) ? f.reason : 'other';
+      const details = typeof f.details === 'string' ? f.details.trim().slice(0, 1000) : '';
+      const { data: p } = await admin.from('profiles').select('plan, billing_provider, whop_membership_id, whop_manage_url, stripe_customer_id, stripe_account, plan_renews_at, trial_ends_at').eq('id', user.id).single();
+      if (!p?.plan || p.plan === 'free') return json({ error: 'Tu n’as pas d’abonnement en cours.' }, 409);
+      let endsAt: string | null = null; let already = false;
+      const toIso = (v: unknown) => (typeof v === 'number' ? new Date(v * 1000).toISOString() : typeof v === 'string' && Date.parse(v) ? new Date(v).toISOString() : null);
+      try {
+        if (p.billing_provider === 'whop') {
+          if (!p.whop_membership_id) return json({ error: 'Abonnement introuvable : résilie depuis la page Whop.', url: p.whop_manage_url ?? null }, 409);
+          const m0 = await whopApi(`/memberships/${p.whop_membership_id}`).catch(() => null);
+          already = !!m0?.cancel_at_period_end;
+          const m = already ? m0 : await whopApi(`/memberships/${p.whop_membership_id}/cancel`, { method: 'POST', body: { cancel_at_period_end: true } });
+          endsAt = toIso(m?.renewal_period_end ?? m?.current_period_end ?? m0?.renewal_period_end) ?? p.trial_ends_at ?? null;
+        } else if (p.billing_provider === 'manual') {
+          already = true; endsAt = p.plan_renews_at ?? null; // a plan given by hand never renews
+        } else if (p.billing_provider === 'dodo' || p.billing_provider === 'paddle') {
+          return json({ portal: true });
+        } else {
+          if (!p.stripe_customer_id) return json({ error: 'Abonnement introuvable. Écris-nous sur Discord.' }, 409);
+          acct = accountOf(p);
+          const subs = await stripe(`subscriptions?customer=${p.stripe_customer_id}&status=all&limit=10`);
+          const sub = (subs?.data ?? []).find((x: any) => ['active', 'trialing', 'past_due'].includes(x.status));
+          if (!sub) { already = true; } else {
+            already = !!(sub.cancel_at_period_end || sub.cancel_at);
+            const s2 = already ? sub : await stripe(`subscriptions/${sub.id}`, { cancel_at_period_end: 'true' });
+            endsAt = toIso(s2.cancel_at ?? s2.trial_end ?? s2.current_period_end ?? s2.items?.data?.[0]?.current_period_end);
+          }
+        }
+      } catch (e) {
+        console.error('cancel_plan', e instanceof Error ? e.message : e);
+        return json({ error: 'La résiliation n’a pas pu se faire automatiquement. Réessaie dans un instant ou écris-nous sur Discord.', url: p.whop_manage_url ?? null }, 502);
+      }
+      if (!already) {
+        await admin.from('cancel_feedback').insert({ user_id: user.id, plan: p.plan, reason, outcome: 'cancel', details: details || null });
+        const cron = Deno.env.get('PUBLISHER_CRON_TOKEN');
+        const LABEL: Record<string, string> = { too_expensive: 'C’est trop cher', not_using: 'Je ne l’utilise pas assez', no_views: 'Pas assez de vues', quality: 'Les vidéos ne plaisent pas', bug: 'Problème technique', other: 'Autre raison' };
+        const esc = (x: string) => x.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+        const inTrial = !!p.trial_ends_at && Date.parse(p.trial_ends_at) > Date.now();
+        if (cron) await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/notify-signup`, { method: 'POST', signal: AbortSignal.timeout(8000),
+          headers: { Authorization: `Bearer ${cron}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ alert: { subject: `Résiliation : ${LABEL[reason]} (${p.plan}${inTrial ? ', essai' : ''})`,
+            html: `<p><b>${esc(user.email ?? user.id)}</b> a résilié son abonnement <b>${esc(p.plan)}</b>${inTrial ? ' pendant son essai' : ''}.</p><p>Raison : <b>${LABEL[reason]}</b></p>${details ? `<p>Commentaire : « ${esc(details)} »</p>` : ''}<p>Accès jusqu’au : ${endsAt ? new Date(endsAt).toLocaleDateString('fr-FR') : 'fin de la période'}</p><p>Toutes les réponses : tableau de bord admin, « Pourquoi ils résilient ».</p>` } }) }).catch(() => undefined);
+      }
+      return json({ ok: true, already, ends_at: endsAt });
     }
     // the $1 trial is closed (Nov 19 2026: many $1 charges look like card testing to payment providers); set the
     // secret TRIAL_ENABLED=true to open it again

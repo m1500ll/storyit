@@ -295,3 +295,18 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
   `prompt_videos.clip_paths` (migration 0068, applied). `prompt-videos` action `clips` → watch + download links;
   `SceneClips.tsx` shows them next to the finished video (videos made before: nothing shown).
 - Not done: deleting a library video does not delete its scene clips.
+
+## Cancellation fixed + reasons visible (Dec 8 2026)
+- RULE: any data collected for the owner must have a screen to see it, and the owner is told when it starts arriving.
+  (The cancel survey from migration 0066 stored answers for 2 weeks with no screen and nobody told the owner.)
+- `billing` action `cancel_plan` { reason, details }: cancels right here at the end of the paid period (Whop
+  `/memberships/{id}/cancel` with cancel_at_period_end=true; Stripe cancel_at_period_end; manual = never renews;
+  Dodo/Paddle → `portal: true`). Idempotent (already cancelling → no new answer, no e-mail). Stores the answer
+  (outcome cancel) and e-mails the owner via `notify-signup` alert. Before: customers were sent to Whop's page and
+  3 out of 4 tried 4 to 8 times.
+- ManageBilling: « Résilier mon abonnement » is a real button now; « C'est fait » screen with the end date; on error,
+  a link to the payment page.
+- Admin dashboard: `CancelsPanel` (« Pourquoi ils résilient ») from admin-stats `cancels` (one line per person,
+  number of tries, videos made, comment). First answers (Nov 27 to Dec 3): 4 people, all cancelled on sign-up day
+  during the trial (1 video each, except 5 failed videos for one on Dec 3: OpenAI image model refused). Owner said:
+  no apology bonus.

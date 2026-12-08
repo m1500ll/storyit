@@ -1,6 +1,7 @@
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { CREDIT_PACKS, PLANS, type ProductKey } from './credits';
 import { trackCheckoutStart } from '@/lib/metaPixel';
+import { store } from './store';
 
 /** price in $ of a product (Meta Ads reporting only) */
 function productValue(product: ProductKey): number {
@@ -78,6 +79,12 @@ export const billingService = {
   async cancelFeedback(reason: CancelReason, details: string, outcome: 'cancel' | 'downgrade' | 'stayed') {
     if (!isSupabaseConfigured) return { ok: true };
     return callJson<{ ok: boolean }>({ action: 'cancel_feedback', reason, details, outcome });
+  },
+  /** cancels the plan at the end of the period already paid (Whop / Stripe), with the reason; `portal` = use the provider's page */
+  async cancelPlan(reason: CancelReason, details: string): Promise<{ ok?: boolean; already?: boolean; ends_at?: string | null; portal?: boolean }> {
+    const r = await callJson<{ ok?: boolean; already?: boolean; ends_at?: string | null; portal?: boolean }>({ action: 'cancel_plan', reason, details });
+    store.notify();
+    return r;
   },
   async openPortal() {
     window.location.assign(await call({ action: 'portal' }));

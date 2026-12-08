@@ -1,4 +1,4 @@
-import { ArrowRight, CreditCard, Heart, LifeBuoy, LogOut } from 'lucide-react';
+import { ArrowRight, Check, CreditCard, Heart, LifeBuoy, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Modal } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -20,21 +20,34 @@ const starter = PLANS.find((p) => p.id === 'starter')!;
  *  and, for the bigger plans, offers Starter at $9 instead of leaving. The answer is stored for the owner. */
 export function ManageBilling({ plan }: { plan: string }) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<'menu' | 'why' | 'offer'>('menu');
+  const [step, setStep] = useState<'menu' | 'why' | 'offer' | 'done'>('menu');
+  const [endsAt, setEndsAt] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false); // the direct cancellation failed: the provider's page is offered as a fallback
   const [reason, setReason] = useState<CancelReason | null>(null);
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const canDowngrade = ['creator', 'pro', 'studio'].includes(plan);
-  const close = () => { setOpen(false); setStep('menu'); setReason(null); setDetails(''); setError(null); };
+  const close = () => { setOpen(false); setStep('menu'); setReason(null); setDetails(''); setError(null); setFailed(false); };
+  /** "Résilier": done here in one click (no more hunting for the button on Whop's page) */
+  const cancelNow = async () => {
+    if (!reason) return;
+    setBusy('cancel'); setError(null);
+    try {
+      const r = await billingService.cancelPlan(reason, details);
+      if (r.portal) { await portal('cancel'); return; }
+      setEndsAt(r.ends_at ?? null); setStep('done');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'La résiliation n’a pas pu se faire.'); setFailed(true);
+    } finally { setBusy(null); }
+  };
   const portal = async (key: string) => {
     setBusy(key); setError(null);
     try { await billingService.openPortal(); } catch (e) { setError(e instanceof Error ? e.message : 'La page de facturation n’a pas pu s’ouvrir.'); setBusy(null); }
   };
-  const decide = async (outcome: 'cancel' | 'downgrade' | 'stayed') => {
+  const decide = async (outcome: 'downgrade' | 'stayed') => {
     if (reason) await billingService.cancelFeedback(reason, details, outcome).catch(() => undefined); // never blocks the customer
     if (outcome === 'stayed') { close(); return; }
-    if (outcome === 'cancel') { await portal('cancel'); return; }
     setBusy('downgrade'); setError(null);
     try { await billingService.checkout('starter', { returnTo: '/app/billing' }); } catch (e) { setError(e instanceof Error ? e.message : 'Le changement d’offre n’a pas pu démarrer.'); setBusy(null); }
   };
@@ -44,7 +57,7 @@ export function ManageBilling({ plan }: { plan: string }) {
       <Button size="sm" variant="secondary" className="mt-auto" onClick={() => setOpen(true)}>
         <CreditCard className="h-3.5 w-3.5" aria-hidden /> Gérer la facturation et les factures
       </Button>
-      <Modal open={open} onClose={close} title={step === 'menu' ? 'Gérer mon abonnement' : step === 'why' ? 'Avant de partir' : 'Une autre option'}>
+      <Modal open={open} onClose={close} title={step === 'menu' ? 'Gérer mon abonnement' : step === 'why' ? 'Avant de partir' : step === 'done' ? 'C’est fait' : 'Une autre option'}>
         {step === 'menu' && (
           <div className="grid gap-2">
             <button type="button" onClick={() => void portal('portal')} disabled={!!busy}
@@ -102,15 +115,31 @@ export function ManageBilling({ plan }: { plan: string }) {
             ) : (
               <p className="text-zinc-300">Merci pour ta réponse. Tu gardes ton accès et tes crédits jusqu’à la fin de la période déjà payée.</p>
             )}
-            {error && <p className="mt-3 text-xs text-coral-300" role="alert">{error}</p>}
+            {error && (
+              <div role="alert" className="mt-3 rounded-xl bg-coral-500/10 px-3 py-2 text-xs text-coral-300">
+                {error}
+                {failed && <button type="button" onClick={() => void portal('portal')} className="touch-hit ml-1 font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">Résilier depuis la page de paiement</button>}
+              </div>
+            )}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <Button variant="secondary" onClick={() => void decide('stayed')} disabled={!!busy}>Finalement, je reste</Button>
-              <button type="button" onClick={() => void decide('cancel')} disabled={!!busy}
-                className="touch-hit rounded text-xs text-zinc-500 underline-offset-2 hover:text-zinc-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">
-                {busy === 'cancel' ? 'Ouverture…' : 'Non merci, résilier'}
-              </button>
+              <Button variant="secondary" loading={busy === 'cancel'} disabled={!!busy} onClick={() => void cancelNow()}>
+                <LogOut className="h-4 w-4" aria-hidden /> {busy === 'cancel' ? 'Résiliation…' : 'Résilier mon abonnement'}
+              </Button>
             </div>
+            <p className="mt-2 text-right text-[11px] text-zinc-500">Aucun autre prélèvement. Tu gardes ton accès et tes crédits jusqu’à la fin de la période payée.</p>
           </>
+        )}
+
+        {step === 'done' && (
+          <div role="status" aria-live="polite">
+            <p className="flex items-center gap-2 font-semibold text-zinc-100"><Check className="h-5 w-5 text-emerald-300" aria-hidden /> Ton abonnement est résilié</p>
+            <p className="mt-2 text-zinc-300">
+              Tu ne seras plus prélevé. Tu gardes ton accès et tes crédits {endsAt ? <>jusqu’au <strong className="text-zinc-100">{new Date(endsAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</strong></> : 'jusqu’à la fin de la période payée'}.
+            </p>
+            <p className="mt-2 text-xs text-zinc-500">Tu peux revenir quand tu veux depuis la page « Offre et crédits ». Merci d’avoir essayé Storyit.</p>
+            <div className="mt-4 flex justify-end"><Button onClick={close}>Fermer</Button></div>
+          </div>
         )}
       </Modal>
     </>

@@ -16,11 +16,18 @@ export interface AdminStats {
     signupsToday: number; signups7d: number; signups30d: number; activated: number; creditsOutstanding: number; viaPartner: number; sources?: Record<string, number>; sourcesPaying?: Record<string, number>;
   };
   trials?: TrialStats;
+  /** the "before you cancel" survey, one line per person (latest answer first) */
+  cancels?: CancelAnswer[];
   members: AdminMember[];
   payments: { at: number; amount: number; currency: string; email: string | null; reason: string; label: string }[];
   activity: { at: number; email: string; amount: number; type: string; description: string }[];
 }
 
+export interface CancelAnswer {
+  at: number; email: string; plan: string; reasons: string[]; outcome: 'cancel' | 'downgrade' | 'stayed' | string; details: string | null;
+  /** answers sent by this person (several = they struggled to cancel on the payment page) */
+  tries: number; videos: number; paidCents: number; signedUpAt: number | null;
+}
 export type TrialState = 'ongoing' | 'cancelled' | 'converted' | 'lost' | 'blocked';
 /** free trials: ongoing (will be charged), cancelled (still running, will not be charged), converted (paid),
  *  lost (ended without paying), blocked (refused or fraud, left out of the rates) */

@@ -369,6 +369,21 @@ Deno.serve(async (req) => {
 
   const customers = members.filter((m) => !m.isAdmin);
   const since = (ms: number) => customers.filter((m) => now - Date.parse(m.signedUpAt) < ms).length;
+  // "Pourquoi ils résilient": the survey before cancelling, one line per person (their latest answer; older answers of
+  // the same person were repeated clicks on Whop's page), with what they had made
+  const { data: fb } = await admin.from('cancel_feedback').select('user_id, plan, reason, outcome, details, created_at').order('created_at', { ascending: false }).limit(500);
+  const seen = new Map<string, any>();
+  for (const f of fb ?? []) {
+    const cur = seen.get(f.user_id);
+    if (!cur) seen.set(f.user_id, { ...f, tries: 1, reasons: new Set([f.reason]), details: f.details || null });
+    else { cur.tries++; cur.reasons.add(f.reason); if (!cur.details && f.details) cur.details = f.details; }
+  }
+  const memberOf = new Map(members.map((m) => [m.id, m]));
+  const cancels = [...seen.values()].map((f) => {
+    const m = memberOf.get(f.user_id);
+    return { at: Date.parse(f.created_at), email: emailOf.get(f.user_id) ?? '', plan: f.plan ?? '', reasons: [...f.reasons] as string[], outcome: f.outcome as string, details: f.details as string | null,
+      tries: f.tries as number, videos: m?.videos ?? 0, paidCents: m?.paidCents ?? 0, signedUpAt: m ? Date.parse(m.signedUpAt) : null };
+  });
   const activity = (txRes.data ?? []).slice(0, 30).map((t: any) => ({ at: Date.parse(t.created_at), email: emailOf.get(t.user_id) ?? '', amount: t.amount, type: t.type, description: t.description }));
 
   return json({
@@ -394,6 +409,7 @@ Deno.serve(async (req) => {
       sourcesPaying: customers.reduce((acc: Record<string, number>, m) => { const k = m.onboarding?.source; if (k && m.paidCents >= 500) acc[k] = (acc[k] ?? 0) + 1; return acc; }, {}),
     },
     trials,
+    cancels,
     members,
     payments: payments.sort((a, b) => b.at - a.at).slice(0, 20),
     activity,

@@ -5,6 +5,7 @@ import { useProfile } from '@/hooks/useStore';
 import { cn } from '@/lib/cn';
 import { MemberHistory } from '@/components/admin/MemberHistory';
 import { TrialsPanel } from '@/components/admin/TrialsPanel';
+import { CancelsPanel } from '@/components/admin/CancelsPanel';
 import { adminStats, type AdminMember, type AdminStats, type MemberStatus } from '@/services/adminStats';
 import { formatCredits } from '@/services/credits';
 
@@ -120,6 +121,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {data.trials && <TrialsPanel t={data.trials} />}
+          {data.cancels && <CancelsPanel list={data.cancels} />}
 
           {k.sources && Object.keys(k.sources).length > 0 && (
             <Card className="mt-6">
