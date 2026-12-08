@@ -14,7 +14,7 @@ const PAIR: ShowcaseVideo[] = [
 export function BeforeAfter() {
   const [open, setOpen] = useState<ShowcaseVideo | null>(null);
   return (
-    <section aria-label="Exemple de traduction" className="mb-6 overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-violet-600/15 via-ink-900 to-coral-500/10 p-5 sm:p-6">
+    <section aria-label="Exemple de traduction" className="mb-6 overflow-hidden rounded-3xl border border-line/[0.08] bg-ink-900 p-5 sm:p-6">
       <div className="grid items-center gap-6 md:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <p className="text-xs font-medium text-violet-300">Exemple réel</p>

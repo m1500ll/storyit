@@ -47,7 +47,7 @@ export function PaymentsPausedNotice() {
         <p className="mt-3 text-sm leading-relaxed text-zinc-300">{TEXT}</p>
         <p className="mt-2 text-sm leading-relaxed text-zinc-400">{KEEP}</p>
         <button type="button" onClick={() => setOpen(false)}
-          className="touch-hit mt-6 w-full rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          className="touch-hit mt-6 w-full rounded-full bg-violet-600 px-5 py-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
           J’ai compris
         </button>
       </div>

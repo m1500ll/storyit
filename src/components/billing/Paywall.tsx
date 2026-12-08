@@ -97,7 +97,7 @@ function VideoTrialSheet({ trial, need, returnTo, onClose, onMore }: { trial: bo
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div className="surface relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-b-none p-6 text-center sm:rounded-2xl md:p-8">
         <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-80 -translate-x-1/2 rounded-full bg-fuchsia-600/30 blur-3xl" />
-        <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_30px_-6px_rgba(217,70,239,0.8)]"><Clapperboard className="h-7 w-7" aria-hidden /></span>
+        <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-600 text-white"><Clapperboard className="h-7 w-7" aria-hidden /></span>
         <h2 id="vt-title" className="relative mt-4 text-balance font-display text-3xl leading-tight text-zinc-50">Ta vidéo est prête à être créée</h2>
         <p className="relative mt-2 text-sm text-zinc-300">
           {trial

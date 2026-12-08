@@ -111,7 +111,7 @@ export function PlanPicker({ currentPlan, compact, trialUsed, initialInterval = 
               <div className="mt-auto" />
               {p.id !== 'free' && p.id !== 'starter' && trialHere && !current && !included && (
                 <>
-                  <Button className="mt-4 h-11 w-full whitespace-nowrap bg-gradient-to-r from-violet-600 to-fuchsia-600 px-3 text-sm shadow-[0_10px_30px_-10px_rgba(139,92,246,0.9)] hover:brightness-110" loading={pending === `${p.id}:trial`}
+                  <Button className="mt-4 h-11 w-full whitespace-nowrap rounded-full bg-violet-600 px-3 text-sm hover:bg-violet-500" loading={pending === `${p.id}:trial`}
                     disabled={pending !== null} onClick={() => buy(p.id as ProductKey, true)}>
                     <Gift className="h-4 w-4 shrink-0" aria-hidden /> Essayer gratuitement <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
                   </Button>

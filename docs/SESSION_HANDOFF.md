@@ -277,4 +277,5 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
 - `VideoWall` (src/components/landing/VideoWall.tsx): transparent drifting wall of real video posters, used behind the landing Hero (PC 7 cols, mobile 4) and the login page.
 - Landing root + `MarketingNavbar studio` (light bar), AuthPage single centred white card over the wall (AuthShowcase no longer used).
 - UniverseGrid: picture framed at the images' real ratio (2:3 scenes, 3:4 characters), label below, no cropped heads.
-- Phase 2 (not done): app interior still dark/violet; pricing/ambassador pages not yet on theme-studio.
+- Phase 2 DONE (same day, owner asked for the dashboard too): Style C is now the ONLY theme of the whole site. index.html + src/lib/theme.tsx always set `data-theme="light"` + class `theme-studio` on <html> (so portals/modals get it too); the light palette in index.css IS the studio palette; theme toggle removed (Topbar, Settings). Neon leftovers neutralised globally in index.css (violet→fuchsia gradients = flat ink, gradient text = cherry, blurred halos hidden, fuchsia text/border mapped). Sidebar active = white pill; buy-credits button = black pill; WelcomeIntro switched to light.
+- The old dark palette (`:root` block) is unused now; neon backdrop `.app-backdrop` hidden by the light rule.

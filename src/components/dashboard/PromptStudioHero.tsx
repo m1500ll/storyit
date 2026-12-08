@@ -19,7 +19,7 @@ export function PromptStudioHero() {
   const go = () => navigate(`/app/prompts${idea.trim() ? `?idea=${encodeURIComponent(idea.trim())}` : ''}`);
 
   return (
-    <section aria-labelledby="ps-hero" className="relative mb-8 overflow-hidden rounded-3xl border border-violet-500/25 bg-gradient-to-br from-violet-600/20 via-ink-950 to-coral-500/10 p-5 sm:p-7">
+    <section aria-labelledby="ps-hero" className="relative mb-8 overflow-hidden rounded-3xl border border-line/[0.08] bg-ink-900 p-5 sm:p-7">
       <div className="flex items-center gap-2 text-xs font-medium text-violet-300"><Wand2 className="h-4 w-4" aria-hidden /> Creative Studio</div>
       <h2 id="ps-hero" className="mt-2 font-display text-3xl leading-tight text-zinc-50 sm:text-4xl">Votre prochain Fruit Drama viral, écrit et créé pour vous</h2>
       <p className="mt-2 max-w-2xl text-sm text-zinc-300">3 histoires au choix, un script de plus d’une minute avec dialogues, tous les prompts, puis la vidéo finale en un clic. L’histoire est offerte : tu ne paies que la vidéo.</p>

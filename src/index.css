@@ -18,24 +18,10 @@
     --sky-300: 125 211 252;
     --grid-alpha: 0.1;
   }
-  /* Light: soft paper background, white cards, ink text; accents darkened for contrast.
-     `.theme-light` forces the light palette on one part of the page (e.g. the sign-in screen). */
-  :root[data-theme='light'], .theme-light {
-    color-scheme: light;
-    --ink-950: 247 246 251; --ink-900: 255 255 255; --ink-850: 243 242 248; --ink-800: 236 234 243; --ink-700: 226 223 235; --ink-600: 210 206 222;
-    --zinc-50: 12 11 18; --zinc-100: 22 21 30; --zinc-200: 36 35 46; --zinc-300: 58 56 70;
-    --zinc-400: 82 80 96; --zinc-500: 98 96 112; --zinc-600: 108 106 122;
-    --line: 24 20 48;
-    --violet-200: 91 33 182; --violet-300: 109 40 217; --violet-400: 124 58 237; --violet-500: 139 92 246; --violet-600: 124 58 237;
-    --coral-300: 154 52 18; --coral-400: 194 65 12; /* 300 = text on coral tints: 4.5:1 on the light coral surfaces */
-    --emerald-200: 4 108 78; --emerald-300: 4 120 87;
-    --amber-100: 120 53 15; --amber-200: 146 64 14; --amber-300: 180 83 9;
-    --sky-300: 3 105 161;
-    --grid-alpha: 0.07;
-  }
-  /* Studio C (Dec 2026): the public pages (landing, pricing, sign-in, ambassadors). Warm off-white, ink text, black
-     pill buttons, ONE accent (cherry red) used sparingly; the videos are the only colourful thing on the page. */
-  .theme-studio {
+  /* Studio C (Dec 2026), now the ONLY look of the whole site (public pages and the app): warm off-white, ink text,
+     black pill buttons, ONE accent (cherry red, mapped on violet-200..400) used sparingly; the videos bring the colour.
+     violet-500/600 = ink, so every former "violet button" is now black. The dark neon palette above is no longer used. */
+  :root[data-theme='light'], .theme-light, .theme-studio {
     color-scheme: light;
     --ink-950: 250 250 247; --ink-900: 255 255 255; --ink-850: 244 243 239; --ink-800: 236 234 229; --ink-700: 224 221 214; --ink-600: 205 201 193;
     --zinc-50: 17 17 17; --zinc-100: 24 24 24; --zinc-200: 40 40 40; --zinc-300: 64 64 64;
@@ -47,10 +33,10 @@
     --amber-100: 120 53 15; --amber-200: 146 64 14; --amber-300: 180 83 9;
     --sky-300: 3 105 161;
     --grid-alpha: 0.05;
-    background-color: rgb(250 250 247); color: rgb(17 17 17);
   }
+  .theme-studio { background-color: rgb(250 250 247); color: rgb(17 17 17); }
   html { transition: background-color 0.2s ease; }
-  ::selection { @apply bg-violet-500/40 text-white; }
+  ::selection { background: rgb(227 52 47 / 0.22); color: rgb(17 17 17); }
   body { font-feature-settings: 'cv11', 'ss01'; -webkit-tap-highlight-color: transparent; }
   h1, h2, h3 { text-wrap: balance; }
   p { text-wrap: pretty; }
@@ -62,13 +48,22 @@
   /* headings set in the display font are bold and slightly tight (a font-* utility still overrides the weight) */
   .font-display { font-weight: 700; letter-spacing: -0.025em; }
   .surface { @apply rounded-2xl border border-line/[0.07] bg-ink-900; }
-  /* dark theme: frosted glass cards over the neon-city backdrop */
-  :root:not([data-theme='light']) .surface { @apply border-violet-400/[0.16] bg-ink-900/75 backdrop-blur-md; }
-  /* Studio C: display font = Inter Display (tight), white cards, flat black buttons instead of violet gradients */
+  /* Studio C (html carries .theme-studio): display font = Inter Display (tight), white cards, flat black buttons instead of violet gradients */
   .theme-studio .font-display, .theme-studio .font-hero { font-family: 'Clip Caption', Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; font-style: normal; }
   .theme-studio .surface { @apply border-line/[0.08] bg-white; backdrop-filter: none; box-shadow: none; }
   .theme-studio .bg-gradient-to-r.from-violet-600, .theme-studio .bg-gradient-to-br.from-violet-600 { background-image: none; background-color: rgb(17 17 17); }
   .theme-studio .shadow-glow { box-shadow: none; }
+  /* leftovers of the neon look, neutralised everywhere at once: violet→fuchsia / orange gradient buttons become flat ink,
+     gradient texts become the cherry accent, blurred colour halos and neon glows disappear, fuchsia text/borders follow the palette */
+  .theme-studio [class*="bg-gradient-to-"][class*="to-fuchsia-"]:not(.bg-clip-text),
+  .theme-studio [class*="bg-gradient-to-"][class*="from-[#c2410c]"] { background-image: none; background-color: rgb(17 17 17); }
+  .theme-studio .bg-clip-text[class*="bg-gradient-to-"] { background-image: none; color: rgb(227 52 47); -webkit-text-fill-color: currentColor; }
+  .theme-studio .pointer-events-none.rounded-full[class*="blur-"] { display: none; }
+  .theme-studio [class*="shadow-[0_0_"] { box-shadow: none; }
+  .theme-studio [class*="text-fuchsia-"] { color: rgb(196 40 35); }
+  .theme-studio [class*="border-fuchsia-"] { border-color: rgb(17 17 17 / 0.12); }
+  .theme-studio .bg-fuchsia-500 { background-color: rgb(17 17 17); }
+  .theme-studio [class*="bg-fuchsia-500/"], .theme-studio [class*="bg-fuchsia-600/"] { background-color: rgb(227 52 47 / 0.1); }
   .label { @apply text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-500; }
   .input {
     @apply w-full rounded-xl border border-line/[0.09] bg-ink-850 px-4 py-3 text-sm text-zinc-100
@@ -169,10 +164,9 @@
 :root[data-theme='light'] .app-backdrop { display: none; }
 
 /* slim scrollbar in the neon-city colours (Windows/Chrome show a thick grey bar otherwise) */
-html { scrollbar-width: thin; scrollbar-color: rgb(139 92 246 / 0.45) transparent; }
+html { scrollbar-width: thin; scrollbar-color: rgb(17 17 17 / 0.25) transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(139 92 246 / 0.4); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
-::-webkit-scrollbar-thumb:hover { background-color: rgb(168 85 247 / 0.7); }
-:root[data-theme='light'] { scrollbar-color: rgb(124 58 237 / 0.35) transparent; }
+::-webkit-scrollbar-thumb { background: rgb(17 17 17 / 0.22); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(17 17 17 / 0.4); }
 @keyframes clippop { from { transform: scale(0.78); } to { transform: scale(1); } }

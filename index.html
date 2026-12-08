@@ -5,14 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Storyit — AI Video Generator for Viral TikTok Videos (Fruit Dramas &amp; mini-series)</title>
     <meta name="description" content="Create viral AI videos that earn money: Fruit Drama mini-series with Pixar-style 3D characters, dialogue and voices, ready for TikTok, Reels and Shorts. Translate any video in one click. Start free." />
-    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="theme-color" content="#fafaf7" />
     <script>
       // Apply the theme before first paint (no flash). Mirrors src/lib/theme.tsx.
       (function () {
-        var t;
-        try { t = localStorage.getItem('storyit:theme'); } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = 'dark';
-        document.documentElement.dataset.theme = t;
+        // one look for the whole site since Dec 2026 (light "studio" palette, src/index.css)
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.classList.add('theme-studio');
       })();
     </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />

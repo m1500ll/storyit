@@ -154,9 +154,9 @@ export function WelcomeIntro() {
   const toStudio = () => { close(); navigate('/app/prompts'); };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-[#07040f]/95 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto overscroll-contain bg-ink-950/[0.97] p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/3 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-fuchsia-600/25 blur-[120px]" />
-      <button type="button" onClick={close} aria-label="Fermer" className="touch-hit absolute right-4 top-4 z-10 rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"><X className="h-5 w-5" /></button>
+      <button type="button" onClick={close} aria-label="Fermer" className="touch-hit absolute right-4 top-4 z-10 rounded-full p-2 text-zinc-500 hover:bg-line/[0.06] hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"><X className="h-5 w-5" /></button>
 
       {stage === 'welcome' && (
         <div className="relative flex w-full max-w-3xl flex-col items-center text-center">
@@ -174,10 +174,10 @@ export function WelcomeIntro() {
             })}
           </div>
           <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.25em] text-fuchsia-300">Bienvenue sur Storyit</p>
-          <h2 id="welcome-title" className={cn('mt-2 text-balance font-display text-4xl leading-[1.05] text-white sm:text-5xl', !still && 'anim-popin')}>
+          <h2 id="welcome-title" className={cn('mt-2 text-balance font-display text-4xl leading-[1.05] text-zinc-50 sm:text-5xl', !still && 'anim-popin')}>
             Des vidéos comme <span className="whitespace-nowrap">celles-ci,</span> <span className="bg-gradient-to-r from-violet-300 to-fuchsia-400 bg-clip-text text-transparent">à partir d’une seule idée</span>
           </h2>
-          <p className="mt-3 max-w-md text-sm text-white/70">Réponds à 5 questions rapides : l’IA construit ton plan pour atteindre ton objectif.</p>
+          <p className="mt-3 max-w-md text-sm text-zinc-400">Réponds à 5 questions rapides : l’IA construit ton plan pour atteindre ton objectif.</p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-200">
             <Gift className="h-4 w-4" aria-hidden /> {formatCredits(profile?.credit_balance ?? 1000)} crédits offerts
           </p>
@@ -185,7 +185,7 @@ export function WelcomeIntro() {
             className="touch-hit mt-6 inline-flex h-14 items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-8 text-base font-semibold text-white shadow-[0_0_40px_-6px_rgba(217,70,239,0.9)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             Créer mon plan · 30 secondes <ArrowRight className="h-5 w-5" aria-hidden />
           </button>
-          <button type="button" onClick={toStudio} className="touch-hit mt-3 rounded text-xs text-white/50 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Passer, je crée directement</button>
+          <button type="button" onClick={toStudio} className="touch-hit mt-3 rounded text-xs text-zinc-500 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Passer, je crée directement</button>
         </div>
       )}
 
@@ -193,20 +193,20 @@ export function WelcomeIntro() {
         <div className={cn('relative w-full max-w-lg text-center', !still && 'anim-fadein')}>
           <span className={cn('mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-[0_0_40px_-6px_rgba(16,185,129,0.8)]', !still && 'anim-popin')}><Clock className="h-8 w-8" aria-hidden /></span>
           <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-300">Bonne nouvelle</p>
-          <h2 id="welcome-title" className="mt-2 text-balance font-display text-3xl leading-tight text-white sm:text-4xl">Peu importe le temps que tu as : Storyit fait tout en quelques minutes</h2>
+          <h2 id="welcome-title" className="mt-2 text-balance font-display text-3xl leading-tight text-zinc-50 sm:text-4xl">Peu importe le temps que tu as : Storyit fait tout en quelques minutes</h2>
           <div className="mt-7 grid grid-cols-2 gap-3 text-left">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-white/50">Sans Storyit</p>
-              <p className="mt-2 font-display text-2xl text-white/60 line-through decoration-coral-400/80">Des heures</p>
-              <p className="mt-1 text-xs text-white/50">écrire, dessiner, doubler les voix, monter…</p>
+            <div className="rounded-2xl border border-line/10 bg-ink-900 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Sans Storyit</p>
+              <p className="mt-2 font-display text-2xl text-zinc-500 line-through decoration-coral-400/80">Des heures</p>
+              <p className="mt-1 text-xs text-zinc-500">écrire, dessiner, doubler les voix, monter…</p>
             </div>
             <div className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 shadow-[0_0_30px_-12px_rgba(16,185,129,0.9)]">
               <p className="text-xs font-semibold uppercase tracking-wide text-emerald-300">Avec Storyit</p>
-              <p className="mt-2 font-display text-2xl text-white">Quelques minutes</p>
-              <p className="mt-1 text-xs text-white/70">tu écris ton idée, l’IA fait tout le reste</p>
+              <p className="mt-2 font-display text-2xl text-zinc-50">Quelques minutes</p>
+              <p className="mt-1 text-xs text-zinc-400">tu écris ton idée, l’IA fait tout le reste</p>
             </div>
           </div>
-          <p className="mt-5 text-sm text-white/65">Même avec 15 minutes par jour, tu peux poster comme les plus gros comptes.</p>
+          <p className="mt-5 text-sm text-zinc-500">Même avec 15 minutes par jour, tu peux poster comme les plus gros comptes.</p>
           <button type="button" onClick={() => setInterlude(false)}
             className="touch-hit mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-base font-semibold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             Continuer <ArrowRight className="h-5 w-5" aria-hidden />
@@ -217,14 +217,14 @@ export function WelcomeIntro() {
       {stage === 'quiz' && !interlude && (
         <div key={q} className={cn('relative w-full max-w-lg', !still && 'anim-fadein')}>
           <div className="flex items-center gap-3">
-            {q > 0 ? <button type="button" onClick={() => (QUESTIONS[q - 1]!.id === 'time' ? setInterlude(true) : setQ(q - 1))} aria-label="Question précédente" className="touch-hit rounded-full p-2 text-white/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"><ArrowLeft className="h-5 w-5" /></button> : <span className="w-9" />}
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={1} aria-valuemax={QUESTIONS.length} aria-valuenow={q + 1} aria-label="Progression">
+            {q > 0 ? <button type="button" onClick={() => (QUESTIONS[q - 1]!.id === 'time' ? setInterlude(true) : setQ(q - 1))} aria-label="Question précédente" className="touch-hit rounded-full p-2 text-zinc-500 hover:bg-line/[0.06] hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"><ArrowLeft className="h-5 w-5" /></button> : <span className="w-9" />}
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line/10" role="progressbar" aria-valuemin={1} aria-valuemax={QUESTIONS.length} aria-valuenow={q + 1} aria-label="Progression">
               <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-[width] duration-500" style={{ width: `${((q + 1) / QUESTIONS.length) * 100}%` }} />
             </div>
-            <span className="w-9 text-right text-xs tabular-nums text-white/50">{q + 1}/{QUESTIONS.length}</span>
+            <span className="w-9 text-right text-xs tabular-nums text-zinc-500">{q + 1}/{QUESTIONS.length}</span>
           </div>
-          <h2 id="welcome-title" className="mt-8 text-balance font-display text-3xl leading-tight text-white">{question.title}</h2>
-          {question.sub && <p className="mt-2 text-sm text-white/60">{question.sub}</p>}
+          <h2 id="welcome-title" className="mt-8 text-balance font-display text-3xl leading-tight text-zinc-50">{question.title}</h2>
+          {question.sub && <p className="mt-2 text-sm text-zinc-500">{question.sub}</p>}
           <div className="mt-6 grid gap-3" role={question.multi ? 'group' : 'radiogroup'} aria-label={question.title}>
             {question.options.map((o) => {
               const v = answers[question.id];
@@ -232,9 +232,9 @@ export function WelcomeIntro() {
               return (
                 <button key={o.id} type="button" onClick={() => pick(o.id)} role={question.multi ? 'checkbox' : 'radio'} aria-checked={on}
                   className={cn('flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border px-5 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
-                    on ? 'border-fuchsia-400/80 bg-violet-600/25 shadow-[0_0_30px_-10px_rgba(217,70,239,0.9)]' : 'border-white/10 bg-white/[0.04] hover:border-violet-400/50 hover:bg-white/[0.07]')}>
-                  <span><span className="block text-base font-semibold text-white">{o.label}</span>{o.hint && <span className="block text-xs text-white/55">{o.hint}</span>}</span>
-                  <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full border', on ? 'border-fuchsia-400 bg-fuchsia-500 text-white' : 'border-white/25')}>{on && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
+                    on ? 'border-fuchsia-400/80 bg-ink-850 shadow-[0_0_30px_-10px_rgba(217,70,239,0.9)]' : 'border-line/10 bg-ink-900 hover:border-violet-400/50 hover:bg-line/[0.04]')}>
+                  <span><span className="block text-base font-semibold text-zinc-50">{o.label}</span>{o.hint && <span className="block text-xs text-zinc-500">{o.hint}</span>}</span>
+                  <span className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-full border', on ? 'border-fuchsia-400 bg-fuchsia-500 text-white' : 'border-line/25')}>{on && <Check className="h-3.5 w-3.5" aria-hidden />}</span>
                 </button>
               );
             })}
@@ -251,12 +251,12 @@ export function WelcomeIntro() {
       {stage === 'thinking' && (
         <div className="relative w-full max-w-md text-center" role="status" aria-live="polite">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_40px_-6px_rgba(217,70,239,0.9)]"><Sparkles className="h-8 w-8 animate-pulse motion-reduce:animate-none" aria-hidden /></span>
-          <h2 id="welcome-title" className="mt-5 font-display text-3xl text-white">L’IA prépare ton plan…</h2>
+          <h2 id="welcome-title" className="mt-5 font-display text-3xl text-zinc-50">L’IA prépare ton plan…</h2>
           <ul className="mx-auto mt-6 max-w-xs space-y-3 text-left">
             {THINKING.map((t, i) => (
               <li key={t} className={cn('flex items-center gap-3 text-sm transition-opacity duration-300', i <= thought ? 'opacity-100' : 'opacity-0')}>
                 {i < thought ? <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> : <Loader2 className="h-4 w-4 shrink-0 animate-spin text-fuchsia-300 motion-reduce:animate-none" aria-hidden />}
-                <span className={i < thought ? 'text-white' : 'text-white/70'}>{t}</span>
+                <span className={i < thought ? 'text-zinc-50' : 'text-zinc-400'}>{t}</span>
               </li>
             ))}
           </ul>
@@ -267,30 +267,30 @@ export function WelcomeIntro() {
       {stage === 'demo' && (
         <div className={cn('relative w-full max-w-lg text-center', !still && 'anim-fadein')}>
           <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-fuchsia-300">Avant ton plan</p>
-          <h2 id="welcome-title" className="mt-2 text-balance font-display text-3xl leading-tight text-white">Choisis une idée : on te montre la vidéo que Storyit en a fait</h2>
+          <h2 id="welcome-title" className="mt-2 text-balance font-display text-3xl leading-tight text-zinc-50">Choisis une idée : on te montre la vidéo que Storyit en a fait</h2>
           <div className="mt-6 grid gap-3" role="radiogroup" aria-label="Idées de vidéo">
             {SHOWCASE.filter((v) => DEMO_SLUGS.includes(v.slug)).map((v) => (
               <button key={v.slug} type="button" role="radio" aria-checked={demo === v.slug} onClick={() => { setDemo(v.slug); setStage('making'); }}
-                className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-violet-400/50 hover:bg-white/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+                className="flex min-h-[64px] items-center gap-3 rounded-2xl border border-line/10 bg-ink-900 p-3 text-left transition hover:border-violet-400/50 hover:bg-line/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
                 <img src={`/showcase/${v.slug}.webp`} alt="" className="h-16 w-10 shrink-0 rounded-lg object-cover" />
-                <span className="min-w-0"><span className="block text-base font-semibold text-white">🍓 {v.title}</span><span className="block text-xs text-white/60">{v.hookFr ?? v.hook}</span></span>
-                <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-white/50" aria-hidden />
+                <span className="min-w-0"><span className="block text-base font-semibold text-zinc-50">🍓 {v.title}</span><span className="block text-xs text-zinc-500">{v.hookFr ?? v.hook}</span></span>
+                <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-zinc-500" aria-hidden />
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setStage('plan')} className="touch-hit mx-auto mt-4 block rounded text-xs text-white/50 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Passer</button>
+          <button type="button" onClick={() => setStage('plan')} className="touch-hit mx-auto mt-4 block rounded text-xs text-zinc-500 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Passer</button>
         </div>
       )}
 
       {stage === 'making' && (
         <div className="relative w-full max-w-md text-center" role="status" aria-live="polite">
           <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-600 text-white shadow-[0_0_40px_-6px_rgba(217,70,239,0.9)]"><Sparkles className="h-8 w-8 animate-pulse motion-reduce:animate-none" aria-hidden /></span>
-          <h2 id="welcome-title" className="mt-5 font-display text-3xl text-white">Comment Storyit crée cette vidéo</h2>
+          <h2 id="welcome-title" className="mt-5 font-display text-3xl text-zinc-50">Comment Storyit crée cette vidéo</h2>
           <ul className="mx-auto mt-6 max-w-xs space-y-3 text-left">
             {MAKING.map((t, i) => (
               <li key={t} className={cn('flex items-center gap-3 text-sm transition-opacity duration-300', i <= made ? 'opacity-100' : 'opacity-0')}>
                 {i < made ? <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden /> : <Loader2 className="h-4 w-4 shrink-0 animate-spin text-fuchsia-300 motion-reduce:animate-none" aria-hidden />}
-                <span className={i < made ? 'text-white' : 'text-white/70'}>{t}</span>
+                <span className={i < made ? 'text-zinc-50' : 'text-zinc-400'}>{t}</span>
               </li>
             ))}
           </ul>
@@ -300,10 +300,10 @@ export function WelcomeIntro() {
       {stage === 'reveal' && demo && (
         <div className={cn('relative flex w-full max-w-md flex-col items-center py-4 text-center', !still && 'anim-fadein')}>
           <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-emerald-300">Le résultat</p>
-          <h2 id="welcome-title" className="mt-1 text-balance font-display text-2xl leading-tight text-white">{SHOWCASE.find((v) => v.slug === demo)?.title}</h2>
+          <h2 id="welcome-title" className="mt-1 text-balance font-display text-2xl leading-tight text-zinc-50">{SHOWCASE.find((v) => v.slug === demo)?.title}</h2>
           <video src={`/showcase/${demo}.mp4`} poster={`/showcase/${demo}.webp`} controls autoPlay playsInline
             className="mt-4 aspect-[9/16] max-h-[60vh] w-auto rounded-2xl border border-white/15 bg-black shadow-[0_20px_60px_-15px_rgba(0,0,0,.9)]" />
-          <p className="mt-3 max-w-xs text-xs text-white/55">Exemple réalisé avec Storyit à partir de cette idée : histoire, personnages, voix, sous-titres et musique. Avec une offre, tu crées les tiennes à partir de tes idées.</p>
+          <p className="mt-3 max-w-xs text-xs text-zinc-500">Exemple réalisé avec Storyit à partir de cette idée : histoire, personnages, voix, sous-titres et musique. Avec une offre, tu crées les tiennes à partir de tes idées.</p>
           <button type="button" onClick={() => setStage('plan')}
             className="touch-hit mt-5 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-base font-semibold text-white shadow-[0_0_40px_-6px_rgba(217,70,239,0.9)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             Je veux créer les miennes <ArrowRight className="h-5 w-5" aria-hidden />
@@ -314,29 +314,29 @@ export function WelcomeIntro() {
       {stage === 'plan' && (
         <div className={cn('relative w-full max-w-lg py-6', !still && 'anim-fadein')}>
           <p className="text-center text-[11px] font-bold uppercase tracking-[0.25em] text-fuchsia-300">Ton plan est prêt 🎉</p>
-          <h2 id="welcome-title" className={cn('mt-2 text-balance text-center font-display text-4xl leading-tight text-white', !still && 'anim-popin')}>{plan.profile}</h2>
-          <p className="mt-2 text-center text-sm text-white/65">Construit à partir de tes réponses.</p>
+          <h2 id="welcome-title" className={cn('mt-2 text-balance text-center font-display text-4xl leading-tight text-zinc-50', !still && 'anim-popin')}>{plan.profile}</h2>
+          <p className="mt-2 text-center text-sm text-zinc-500">Construit à partir de tes réponses.</p>
 
           <ul className="mt-6 space-y-3">
             {answers.target && (
-              <li className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+              <li className="flex gap-3 rounded-2xl border border-line/10 bg-ink-900 p-4">
                 <Target className="mt-0.5 h-5 w-5 shrink-0 text-fuchsia-300" aria-hidden />
-                <span><span className="block text-sm font-semibold text-white">Ton objectif : {TARGET_LABEL[String(answers.target)]}</span>
-                  <span className="block text-xs text-white/60">La clé, c’est de poster souvent et régulièrement. C’est exactement ce que Storyit rend facile.</span></span>
+                <span><span className="block text-sm font-semibold text-zinc-50">Ton objectif : {TARGET_LABEL[String(answers.target)]}</span>
+                  <span className="block text-xs text-zinc-500">La clé, c’est de poster souvent et régulièrement. C’est exactement ce que Storyit rend facile.</span></span>
               </li>
             )}
-            <li className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+            <li className="flex gap-3 rounded-2xl border border-line/10 bg-ink-900 p-4">
               <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
-              <span><span className="block text-sm font-semibold text-white">Ton rythme : {plan.perMonth} vidéos par mois</span>
-                <span className="block text-xs text-white/60">Environ {plan.perWeek} par semaine sur {plan.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', ')}. Format conseillé : des histoires de plus d’1 minute, le format que TikTok rémunère.</span></span>
+              <span><span className="block text-sm font-semibold text-zinc-50">Ton rythme : {plan.perMonth} vidéos par mois</span>
+                <span className="block text-xs text-zinc-500">Environ {plan.perWeek} par semaine sur {plan.platforms.map((p) => PLATFORM_LABEL[p] ?? p).join(', ')}. Format conseillé : des histoires de plus d’1 minute, le format que TikTok rémunère.</span></span>
             </li>
-            <li className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+            <li className="flex gap-3 rounded-2xl border border-line/10 bg-ink-900 p-4">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" aria-hidden />
-              <span><span className="block text-sm font-semibold text-white">Environ 2 minutes de ton temps par vidéo</span>
-                <span className="block text-xs text-white/60">Tu écris l’idée, Storyit écrit l’histoire, crée les personnages, les voix et le montage.</span></span>
+              <span><span className="block text-sm font-semibold text-zinc-50">Environ 2 minutes de ton temps par vidéo</span>
+                <span className="block text-xs text-zinc-500">Tu écris l’idée, Storyit écrit l’histoire, crée les personnages, les voix et le montage.</span></span>
             </li>
           </ul>
-          <p className="mt-3 text-center text-xs text-white/55">Offre adaptée à ton rythme : <strong className="text-white/80">{plan.plan.name}</strong> (jusqu’à {plan.plan.videos} vidéos de 30 s par mois{plan.perMonth > plan.plan.videos ? ', et des recharges pour aller plus loin' : ''}).</p>
+          <p className="mt-3 text-center text-xs text-zinc-500">Offre adaptée à ton rythme : <strong className="text-zinc-400">{plan.plan.name}</strong> (jusqu’à {plan.plan.videos} vidéos de 30 s par mois{plan.perMonth > plan.plan.videos ? ', et des recharges pour aller plus loin' : ''}).</p>
 
           {billingPlan(profile).plan === 'free' ? (
             <>
@@ -346,12 +346,12 @@ export function WelcomeIntro() {
                   return (
                     <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setChosen(o.id as 'starter' | 'creator' | 'pro' | 'studio')}
                       className={cn('flex min-h-[56px] items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400',
-                        on ? 'border-fuchsia-400/80 bg-violet-600/25 shadow-[0_0_30px_-10px_rgba(217,70,239,0.9)]' : 'border-white/10 bg-white/[0.04] hover:border-violet-400/50')}>
+                        on ? 'border-fuchsia-400/80 bg-ink-850 shadow-[0_0_30px_-10px_rgba(217,70,239,0.9)]' : 'border-line/10 bg-ink-900 hover:border-violet-400/50')}>
                       <span className="min-w-0">
-                        <span className="flex items-center gap-2 text-base font-semibold text-white">{o.name}{o.id === plan.plan.id && <span className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-bold text-fuchsia-200">Conseillé pour toi</span>}</span>
-                        <span className="block text-xs text-white/60">{formatCredits(o.credits)} crédits / mois · jusqu’à {o.videos} vidéos{canTrial && o.id !== 'starter' ? <span className="font-semibold text-emerald-300"> · {TRIAL.days} jours gratuits</span> : ''}</span>
+                        <span className="flex items-center gap-2 text-base font-semibold text-zinc-50">{o.name}{o.id === plan.plan.id && <span className="rounded-full bg-fuchsia-500/25 px-2 py-0.5 text-[10px] font-bold text-fuchsia-200">Conseillé pour toi</span>}</span>
+                        <span className="block text-xs text-zinc-500">{formatCredits(o.credits)} crédits / mois · jusqu’à {o.videos} vidéos{canTrial && o.id !== 'starter' ? <span className="font-semibold text-emerald-300"> · {TRIAL.days} jours gratuits</span> : ''}</span>
                       </span>
-                      <span className="shrink-0 text-right"><span className="font-display text-xl text-white">{o.price}&nbsp;$</span><span className="block text-[10px] text-white/50">/mois</span></span>
+                      <span className="shrink-0 text-right"><span className="font-display text-xl text-zinc-50">{o.price}&nbsp;$</span><span className="block text-[10px] text-zinc-500">/mois</span></span>
                     </button>
                   );
                 })}
@@ -360,11 +360,11 @@ export function WelcomeIntro() {
                 className="touch-hit mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-base font-semibold text-white shadow-[0_0_40px_-6px_rgba(217,70,239,0.9)] transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60">
                 {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Sparkles className="h-5 w-5" aria-hidden />} {trialPick ? `Essayer ${PLANS.find((x) => x.id === pick3)?.name} gratuitement ${TRIAL.days} jours` : 'Commencer dès maintenant'}
               </button>
-              <p className="mt-2 text-center text-[11px] text-white/50">{trialPick
+              <p className="mt-2 text-center text-[11px] text-zinc-500">{trialPick
                 ? `${formatCredits(TRIAL.credits)} crédits pour ta première vidéo. Carte demandée, 0 $ aujourd’hui. Puis ${PLANS.find((x) => x.id === pick3)?.price} $/mois, seulement si tu ne résilies pas avant.`
                 : 'Sans engagement, résiliable en 1 clic.'}</p>
               {error && <p className="mt-2 text-center text-xs text-coral-300" aria-live="polite">{error}</p>}
-              <button type="button" onClick={toStudio} className="touch-hit mx-auto mt-3 block rounded text-xs text-white/50 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Plus tard</button>
+              <button type="button" onClick={toStudio} className="touch-hit mx-auto mt-3 block rounded text-xs text-zinc-500 hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">Plus tard</button>
             </>
           ) : (
             <button type="button" onClick={toStudio}
@@ -372,7 +372,7 @@ export function WelcomeIntro() {
               Créer ma première vidéo <ArrowRight className="h-5 w-5" aria-hidden />
             </button>
           )}
-          <p className="mt-4 text-center text-[10px] leading-snug text-white/35">Les revenus dépendent de ton compte, de ton audience et des règles des plateformes : personne ne peut les garantir.</p>
+          <p className="mt-4 text-center text-[10px] leading-snug text-zinc-600">Les revenus dépendent de ton compte, de ton audience et des règles des plateformes : personne ne peut les garantir.</p>
         </div>
       )}
     </div>

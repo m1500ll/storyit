@@ -22,7 +22,7 @@ export default function DashboardPage() {
  Diffuser des vidéos</Button>} />
       {profile && profile.plan === 'free' && (
         <button type="button" onClick={() => navigate('/app/billing')}
-          className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-coral-400/40 bg-gradient-to-r from-coral-500/15 via-violet-500/10 to-transparent px-4 py-3 text-left transition hover:border-coral-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">
+          className="mb-6 flex w-full items-center gap-3 rounded-2xl border border-coral-400/40 bg-violet-400/[0.06] px-4 py-3 text-left transition hover:border-coral-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">
           <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-coral-500/15 text-coral-300"><Sparkles className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-zinc-100">Launch offer: Creator at $29/mo instead of $45</span>
@@ -51,7 +51,7 @@ export default function DashboardPage() {
       )}
       <PromptStudioHero />
       <CommunityCard />
-      <Card className="mb-8 overflow-hidden border-coral-400/30 bg-gradient-to-r from-coral-500/[0.08] via-violet-500/[0.06] to-transparent">
+      <Card className="mb-8 overflow-hidden border-coral-400/30 bg-ink-900">
         <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
           <video src="/showcase/treize-gemmes-preview.mp4" poster="/showcase/treize-gemmes.webp" muted loop playsInline autoPlay preload="metadata" aria-hidden
             className="mx-auto aspect-[9/16] w-28 rounded-xl border border-line/10 object-cover shadow-lg motion-reduce:hidden sm:w-32" />
