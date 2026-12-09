@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { claimAttribution } from '@/lib/attribution';
 import { Link, useLocation } from 'react-router-dom';
 import { useProfile } from '@/hooks/useStore';
 import { CONSENT_EVENT, META_PIXEL_ID, adsConsent, initPixel, setAdsConsent, track, trackCheckoutSuccess, trackSignup } from '@/lib/metaPixel';
@@ -31,5 +32,6 @@ export function SignupTracker() {
   const [consent, setConsent] = useState(adsConsent);
   useEffect(() => { const on = () => setConsent(adsConsent()); window.addEventListener(CONSENT_EVENT, on); return () => window.removeEventListener(CONSENT_EVENT, on); }, []);
   useEffect(() => { if (profile?.id && profile.created_at) trackSignup(profile.id, profile.created_at); }, [profile?.id, profile?.created_at, consent]);
+  useEffect(() => { if (profile?.id) void claimAttribution(); }, [profile?.id]); // where this new account came from
   return null;
 }

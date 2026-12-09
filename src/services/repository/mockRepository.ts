@@ -36,6 +36,7 @@ export const mockRepository: Repository = {
     ],
   }),
   claimReferral: async () => 'ok',
+  setAttribution: async () => 'ok',
 
   async consumeCredits(amount, storyId, description) {
     const balance = mockDb.profile.credit_balance;

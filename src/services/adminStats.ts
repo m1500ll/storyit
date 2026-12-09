@@ -6,7 +6,7 @@ export interface AdminMember {
   id: string; email: string; signedUpAt: string; lastSignInAt: string | null; confirmed: boolean;
   plan: string; status: MemberStatus; interval: 'month' | 'year' | null; renewsAt: number | null; cancelAtPeriodEnd: boolean; cancelAt?: number | null; canceledAt?: number | null; trialEndsAt: number | null;
   paidCents: number; lastPaymentAt: number | null; credits: number; spent: number; videos: number; lastActivityAt: number | null;
-  partner: string | null; isAdmin: boolean; unsubscribed: boolean; banned?: boolean;
+  partner: string | null; from?: string | null; isAdmin: boolean; unsubscribed: boolean; banned?: boolean;
   onboarding?: { source?: string | null; goal: string | null; target: string | null; time: string | null; level: string | null } | null;
 }
 export interface AdminStats {
@@ -14,6 +14,7 @@ export interface AdminStats {
   kpis: {
     members: number; paying: number; trials: number; churned: number; cancelling?: number; free: number; mrrCents: number; revenueCents: number; revenue30Cents: number;
     signupsToday: number; signups7d: number; signups30d: number; activated: number; creditsOutstanding: number; viaPartner: number; sources?: Record<string, number>; sourcesPaying?: Record<string, number>;
+    channels?: Record<string, { signups: number; paying: number; videos: number }>;
   };
   trials?: TrialStats;
   /** the "before you cancel" survey, one line per person (latest answer first) */

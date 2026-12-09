@@ -123,6 +123,28 @@ export default function AdminDashboardPage() {
           {data.trials && <TrialsPanel t={data.trials} />}
           {data.cancels && <CancelsPanel list={data.cancels} />}
 
+          <Card className="mt-6">
+            <h2 className="font-display text-lg text-zinc-50">D’où viennent les clients (liens suivis)</h2>
+            <p className="text-[11px] text-zinc-500">Le lien par lequel chaque nouveau compte est arrivé (pubs Facebook pubA / pubC, TikTok, Google…), enregistré automatiquement depuis le 9 décembre.</p>
+            {k.channels && Object.keys(k.channels).length > 0 ? (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[420px] text-left text-sm">
+                  <thead className="text-[11px] text-zinc-500"><tr><th className="py-2 pr-3 font-medium">Source</th><th className="py-2 pr-3 text-right font-medium">Inscrits</th><th className="py-2 pr-3 text-right font-medium">Ont fait une vidéo</th><th className="py-2 text-right font-medium">Ont payé</th></tr></thead>
+                  <tbody>
+                    {Object.entries(k.channels).sort((a, b) => b[1].signups - a[1].signups).map(([key, c]) => (
+                      <tr key={key} className="border-t border-line/[0.06]">
+                        <td className="py-2 pr-3 text-zinc-100">{key}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums text-zinc-100">{c.signups}</td>
+                        <td className="py-2 pr-3 text-right tabular-nums text-zinc-300">{c.videos}</td>
+                        <td className="py-2 text-right tabular-nums text-emerald-300">{c.paying}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="mt-3 text-sm text-zinc-500">Aucun inscrit suivi pour l’instant : les prochains arrivés par une pub ou un autre site apparaîtront ici.</p>}
+          </Card>
+
           {k.sources && Object.keys(k.sources).length > 0 && (
             <Card className="mt-6">
               <h2 className="font-display text-lg text-zinc-50">D’où viennent les inscrits</h2>
@@ -188,7 +210,7 @@ export default function AdminDashboardPage() {
                     <tbody className="divide-y divide-line/5">
                       {members.map((m) => (
                         <tr key={m.id} className="align-top">
-                          <td className="max-w-[260px] py-2.5 pr-3"><button type="button" onClick={() => setOpen(m)} title={`Voir l’historique des crédits de ${m.email}`} className="block max-w-full truncate rounded text-left text-zinc-100 underline decoration-zinc-600 underline-offset-2 hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">{m.email}</button><p className="text-[11px] text-zinc-500">{payLine(m)}{m.partner ? ` · via ${m.partner}` : ''}</p>{m.onboarding && <p className="text-[11px] text-violet-300/80">{onboardingLine(m)}</p>}</td>
+                          <td className="max-w-[260px] py-2.5 pr-3"><button type="button" onClick={() => setOpen(m)} title={`Voir l’historique des crédits de ${m.email}`} className="block max-w-full truncate rounded text-left text-zinc-100 underline decoration-zinc-600 underline-offset-2 hover:text-violet-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/50">{m.email}</button><p className="text-[11px] text-zinc-500">{payLine(m)}{m.partner ? ` · via ${m.partner}` : ''}{m.from ? ` · vient de ${m.from}` : ''}</p>{m.onboarding && <p className="text-[11px] text-violet-300/80">{onboardingLine(m)}</p>}</td>
                           <td className="py-2.5 pr-3"><StatusBadge m={m} /></td>
                           <td className="py-2.5 pr-3 text-right tabular-nums text-zinc-200">{m.paidCents ? usd(m.paidCents) : '—'}</td>
                           <td className="py-2.5 pr-3 text-right tabular-nums text-zinc-200">{formatCredits(m.credits)}</td>

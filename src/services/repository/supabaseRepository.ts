@@ -100,6 +100,13 @@ export function createSupabaseRepository(db: SupabaseClient<Database>): Reposito
       return { code: code as string, friends: (friends ?? []) as ReferralSummary['friends'] };
     },
 
+    async setAttribution(a) {
+      const any = db as unknown as SupabaseClient;
+      const { data, error } = await any.rpc('set_attribution', { p: a });
+      if (error) throw new Error(error.message);
+      return data as string;
+    },
+
     async claimReferral(code) {
       const any = db as unknown as SupabaseClient;
       const { data, error } = await any.rpc('claim_referral', { p_code: code });

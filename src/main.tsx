@@ -6,9 +6,11 @@ import App from './App';
 import './fonts.css';
 import './index.css';
 import { captureReferral } from '@/lib/referral';
+import { captureAttribution } from '@/lib/attribution';
 import { captureAffiliate } from '@/lib/affiliate';
 
 captureReferral(); // remember ?ref=CODE before any redirect drops the query string
+captureAttribution(); // remember where the visitor comes from (ad link, referring site) until they have an account
 captureAffiliate(); // influencer links: ?via=CODE
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 

@@ -22,6 +22,8 @@ export interface Repository {
   getReferrals(): Promise<ReferralSummary>;
   /** attaches the signed-in account to the owner of `code` (once, never oneself); returns 'ok' or the reason */
   claimReferral(code: string): Promise<string>;
+  /** where a new account came from (ad link, referring site), attached once; returns 'ok' or the reason */
+  setAttribution(a: Record<string, unknown>): Promise<string>;
 
   listStories(): Promise<StoryWithScenes[]>;
   getStory(id: string): Promise<StoryWithScenes | null>;

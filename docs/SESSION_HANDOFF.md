@@ -310,3 +310,12 @@ casting), `_shared/promptVideo.ts` (prix, plan vidéo, musiques, sous-titres), `
   number of tries, videos made, comment). First answers (Nov 27 to Dec 3): 4 people, all cancelled on sign-up day
   during the trial (1 video each, except 5 failed videos for one on Dec 3: OpenAI image model refused). Owner said:
   no apology bonus.
+
+## Where customers come from (Dec 9 2026)
+- `src/lib/attribution.ts`: on arrival, utm_source/medium/campaign/content, fbclid/ttclid/gclid or the referring site
+  (sign-in / payment pages ignored) kept in localStorage `storyit:attribution` (30 days; an ad link replaces a plain
+  visit, never the reverse). `SignupTracker` calls `repository.setAttribution` → RPC `set_attribution` (migration 0069,
+  applied): stored once in `profiles.attribution`, accounts under 3 days old only.
+- Admin: members show « vient de facebook · pubA »; card « D'où viennent les clients (liens suivis) » = admin-stats
+  `kpis.channels` (sign-ups, made a video, paid). Meta ads use `utm_source=facebook&utm_content=pubA|pubB|pubC`.
+- Privacy page mentions it. Accounts made before Dec 9 have no tracked source.

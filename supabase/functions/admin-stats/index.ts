@@ -163,7 +163,7 @@ Deno.serve(async (req) => {
 
   const [usersRes, profilesRes, txRes, animRes, pvRes, dubRes, affRes, invOld, invNew, subOld, subNew] = await Promise.all([
     admin.auth.admin.listUsers({ perPage: 1000 }),
-    admin.from('profiles').select('id, plan, credit_balance, trial_used, trial_ends_at, billing_provider, plan_renews_at, banned_at, affiliate_id, stripe_customer_id, marketing_opt_out, is_admin, onboarding'),
+    admin.from('profiles').select('id, plan, credit_balance, trial_used, trial_ends_at, billing_provider, plan_renews_at, banned_at, affiliate_id, stripe_customer_id, marketing_opt_out, is_admin, onboarding, attribution'),
     admin.from('credit_transactions').select('user_id, amount, type, description, created_at').order('created_at', { ascending: false }).limit(20000),
     admin.from('animated_projects').select('user_id, status'),
     admin.from('prompt_videos').select('user_id, status'),
@@ -302,6 +302,8 @@ Deno.serve(async (req) => {
       paidCents: money?.total ?? 0, lastPaymentAt: money?.last ?? null,
       credits: p.credit_balance ?? 0, spent: spent.get(u.id) ?? 0, videos: videos.get(u.id) ?? 0, lastActivityAt: lastAct.get(u.id) ?? null,
       partner: p.affiliate_id ? (affiliates.get(p.affiliate_id)?.code ?? 'partenaire') : null, isAdmin: !!p.is_admin, banned: !!p.banned_at, unsubscribed: !!p.marketing_opt_out,
+      /** where the account came from (ad link / referring site, since Dec 9 2026): "facebook · pubA" */
+      from: p.attribution?.source ? [p.attribution.source, p.attribution.content].filter(Boolean).join(' · ') : null,
       onboarding: p.onboarding ? { source: p.onboarding.source ?? null, goal: p.onboarding.goal ?? null, target: p.onboarding.target ?? null, time: p.onboarding.time ?? null, level: p.onboarding.level ?? null } : null,
     };
   }).sort((a, b) => Date.parse(b.signedUpAt) - Date.parse(a.signedUpAt));
@@ -406,6 +408,10 @@ Deno.serve(async (req) => {
       viaPartner: customers.filter((m) => m.partner).length,
       /** "Comment as-tu connu Storyit ?" (sign-up question, since Nov 26 2026) */
       sources: customers.reduce((acc: Record<string, number>, m) => { const k = m.onboarding?.source; if (k) acc[k] = (acc[k] ?? 0) + 1; return acc; }, {}),
+      /** the tracked source of each account (ad links, referring sites): sign-ups and how many paid */
+      channels: customers.reduce((acc: Record<string, { signups: number; paying: number; videos: number }>, m: any) => {
+        if (!m.from) return acc; const c = (acc[m.from] ??= { signups: 0, paying: 0, videos: 0 });
+        c.signups++; if (m.paidCents >= 500) c.paying++; if (m.videos > 0) c.videos++; return acc; }, {}),
       sourcesPaying: customers.reduce((acc: Record<string, number>, m) => { const k = m.onboarding?.source; if (k && m.paidCents >= 500) acc[k] = (acc[k] ?? 0) + 1; return acc; }, {}),
     },
     trials,
