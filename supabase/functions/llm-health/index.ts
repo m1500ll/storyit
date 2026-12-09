@@ -402,6 +402,41 @@ Deno.serve(async (req) => {
     return json({ configs: (d.data ?? []).map((c: any) => ({ name: c.name, active: c.active, is_default: c.is_default,
       methods: Object.fromEntries(['card', 'apple_pay', 'google_pay', 'link', 'paypal', 'klarna', 'bancontact', 'amazon_pay', 'revolut_pay'].map((m) => [m, c[m] ? `${c[m].available ? 'disponible' : 'indisponible'} / ${c[m].display_preference?.value ?? '?'}` : 'absent'])) })), error: d.error?.message });
   }
+  // Grok balance alert (cron every 15 min, migration 0070): e-mails the owner when the xAI prepaid balance is under
+  // $3 (needs the secret XAI_MANAGEMENT_KEY, a management key of the xAI console), or when Grok refuses because the
+  // credits or the monthly limit are used up (works without that key). At most one e-mail every 6 hours.
+  if (url.searchParams.get('grok_alert') === '1') {
+    const LIMIT = 3;
+    const team = Deno.env.get('XAI_TEAM_ID') ?? '07bcfed8-be42-4bc9-be91-81bc9d44d0e4';
+    const mk = Deno.env.get('XAI_MANAGEMENT_KEY');
+    let dollars: number | null = null; let empty = false; let note = '';
+    if (mk) {
+      try {
+        const r = await fetch(`https://management-api.x.ai/v1/billing/teams/${team}/prepaid/balance`, { headers: { Authorization: `Bearer ${mk}` }, signal: AbortSignal.timeout(15_000) });
+        const d = await r.json().catch(() => null);
+        const raw = Number(d?.total?.val ?? d?.total ?? NaN);
+        if (r.ok && Number.isFinite(raw)) dollars = Math.abs(raw) / 100; // USD cents (xAI shows prepaid credit as a negative total)
+        else note = `management API ${r.status}`;
+      } catch (e) { note = e instanceof Error ? e.message : String(e); }
+    }
+    const probe = await fetch('https://api.x.ai/v1/models', { headers: { Authorization: `Bearer ${Deno.env.get('XAI_API_KEY')}` }, signal: AbortSignal.timeout(15_000) }).catch(() => null);
+    if (probe?.status === 403) empty = true;
+    const low = empty || (dollars !== null && dollars < LIMIT);
+    let sent = false;
+    if (low) {
+      const { createClient } = await import('npm:@supabase/supabase-js@2');
+      const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+      const { data: last } = await admin.from('ops_alerts').select('sent_at').eq('kind', 'grok_low').order('sent_at', { ascending: false }).limit(1).maybeSingle();
+      if (!last || Date.now() - Date.parse(last.sent_at) > 6 * 3600_000) {
+        const subject = empty ? '🚨 Grok est vide : plus aucune vidéo ne peut être créée' : `⚠️ Solde Grok bas : ${dollars!.toFixed(2)} $`;
+        const html = `<p>${empty ? 'Grok refuse les demandes : <b>crédits épuisés ou limite de dépense mensuelle atteinte</b>. Les clients voient « momentanément indisponible » (aucun crédit débité).' : `Il reste <b>${dollars!.toFixed(2)} $</b> sur ton compte Grok (alerte sous ${LIMIT} $). Une vidéo de 30 s coûte environ 0,65 $ de Grok.`}</p><p>Recharge : <a href="https://console.x.ai">console.x.ai</a> → Billing → Purchase credits (ou augmente la limite mensuelle).</p>`;
+        const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/notify-signup`, { method: 'POST', signal: AbortSignal.timeout(10_000),
+          headers: { Authorization: `Bearer ${Deno.env.get('PUBLISHER_CRON_TOKEN')}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ alert: { subject, html } }) }).catch(() => null);
+        if (r?.ok) { sent = true; await admin.from('ops_alerts').insert({ kind: 'grok_low', sent_at: new Date().toISOString() }); }
+      }
+    }
+    return json({ dollars, empty, low, sent, management_key: !!mk, note: note || undefined });
+  }
   if (url.searchParams.get('balances') === '1') {
     // Is every paid provider still able to work? One tiny call each (well under a cent in total): an empty balance or a
     // monthly limit shows up as an error. ElevenLabs and Resend expose their quota for free.
