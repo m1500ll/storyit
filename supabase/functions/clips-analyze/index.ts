@@ -276,7 +276,7 @@ ${transcriptLines(words)}`;
       method: 'POST', signal: AbortSignal.timeout(45_000),
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'gpt-5-mini', reasoning_effort: 'low',
+        model: 'gpt-5.4-mini', reasoning_effort: 'low',
         messages: [{ role: 'user', content: prompt + '\n\nAnswer with JSON: {"clips":[{"start":number,"end":number,"title":string,"hook":string,"reason":string,"score":integer,"keywords":[string],"reactions":[]}]}' }],
         response_format: { type: 'json_object' },
       }),

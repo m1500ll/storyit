@@ -55,7 +55,7 @@ async function write(text: string): Promise<string> {
   if (openai) {
     const r = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST', signal: AbortSignal.timeout(40_000), headers: { Authorization: `Bearer ${openai}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'gpt-5-mini', reasoning_effort: 'low', messages: [{ role: 'user', content: text }] }),
+      body: JSON.stringify({ model: 'gpt-5.4-mini', reasoning_effort: 'low', messages: [{ role: 'user', content: text }] }),
     });
     const d = await r.json();
     const out = String(d?.choices?.[0]?.message?.content ?? '').trim();

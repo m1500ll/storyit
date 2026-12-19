@@ -14,7 +14,7 @@ export const backups = () => ['', '_2', '_3'].map((n) => ({
 export const openaiModels = () => {
   const key = Deno.env.get('OPENAI_API_KEY');
   if (!key) return [];
-  return (Deno.env.get('OPENAI_MODEL') ?? 'gpt-5-mini,gpt-4.1-mini').split(',').map((m) => ({ base: 'https://api.openai.com/v1', key, model: m.trim() })).filter((x) => x.model);
+  return (Deno.env.get('OPENAI_MODEL') ?? 'gpt-5.4-mini,gpt-4.1-mini').split(',').map((m) => ({ base: 'https://api.openai.com/v1', key, model: m.trim() })).filter((x) => x.model);
 };
 
 export async function backupText(b: { base: string; key: string; model: string }, system: string, prompt: string, schema: unknown, timeoutMs: number) {
